@@ -7,13 +7,15 @@ import requests
 from datetime import datetime, timezone
 from flask import Flask, render_template, request, redirect, session, url_for, flash
 from dotenv import load_dotenv
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 load_dotenv()
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_for=1)
 app.config.update(
     SESSION_COOKIE_SAMESITE='Strict',
-    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_SECURE=False,
     SESSION_COOKIE_HTTPONLY=True,
 )
 
