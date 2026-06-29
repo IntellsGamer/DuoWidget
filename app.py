@@ -14,7 +14,7 @@ load_dotenv()
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_for=1)
 app.config.update(
-    SESSION_COOKIE_SAMESITE='Strict',
+    SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=False,
     SESSION_COOKIE_HTTPONLY=True,
 )
@@ -59,21 +59,26 @@ from functools import wraps
 _rate_limit = {}
 _RATE_WINDOW = 30
 
-def rate_limit(f):
-    @wraps(f)
-    def wrapper(*a, **kw):
-        ip = request.headers.get("CF-Connecting-IP") or request.remote_addr or "unknown"
-        now = time.time()
-        last = _rate_limit.get(ip, 0)
-        if now - last < _RATE_WINDOW:
-            is_xhr = request.headers.get("X-Requested-With") == "XMLHttpRequest"
-            if is_xhr or request.path.startswith("/api/"):
-                return {"error": f"Please wait {_RATE_WINDOW}s between requests"}, 429
-            flash(f"Please wait {_RATE_WINDOW}s between updates.", "error")
-            return redirect(url_for("dashboard"))
-        _rate_limit[ip] = now
-        return f(*a, **kw)
-    return wrapper
+def rate_limit(scope):
+    def decorator(f):
+        @wraps(f)
+        def wrapper(*a, **kw):
+            ip = request.headers.get("CF-Connecting-IP") or request.remote_addr or "unknown"
+            now = time.time()
+            last = _rate_limit.get(scope, {}).get(ip, 0)
+            if now - last < _RATE_WINDOW:
+                is_xhr = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+                if is_xhr or request.path.startswith("/api/"):
+                    return {"error": f"Please wait {_RATE_WINDOW}s between requests"}, 429
+                flash(f"Please wait {_RATE_WINDOW}s between updates.", "error")
+                return redirect(url_for("dashboard"))
+            return f(*a, **kw)
+        return wrapper
+    return decorator
+
+def record_rate_limit(scope):
+    ip = request.headers.get("CF-Connecting-IP") or request.remote_addr or "unknown"
+    _rate_limit.setdefault(scope, {})[ip] = time.time()
 
 if not os.path.exists(SUBS_FILE):
     with open(SUBS_FILE, "w") as f:
@@ -230,11 +235,12 @@ def callback():
 
 
 @app.route("/api/duolingo/<username>")
-@rate_limit
+@rate_limit("fetch")
 def api_duolingo(username):
     data = fetch_duolingo(username)
     if not data:
         return {"error": "User not found"}, 404
+    record_rate_limit("fetch")
     return data
 
 
@@ -257,12 +263,13 @@ def dashboard():
         "since_when_account": user_data.get("since_when_account", ""),
     }
     updated = session.pop("just_updated", False)
+    show_widget_guide = session.pop("show_widget_guide", False)
     is_activated = bool(user_data.get("activated"))
-    return render_template("dashboard.html", user=user, subscription_username=subscription_username, stats=stats, updated=updated, turnstile_site_key=TURNSTILE_SITE_KEY, is_activated=is_activated)
+    return render_template("dashboard.html", user=user, subscription_username=subscription_username, stats=stats, updated=updated, turnstile_site_key=TURNSTILE_SITE_KEY, is_activated=is_activated, show_widget_guide=show_widget_guide)
 
 
 @app.route("/update", methods=["POST"])
-@rate_limit
+@rate_limit("update")
 def update():
     user = session.get("user")
     if not user:
@@ -305,6 +312,20 @@ def update():
     friends_count = request.form.get("friends_count", "0")
     best_combo = request.form.get("best_combo", "0")
 
+    for field, label in [(friends_count, "Friends Count"), (best_combo, "Best Combo")]:
+        try:
+            val = int(field)
+            if val < 0:
+                raise ValueError
+        except (ValueError, TypeError):
+            if is_xhr:
+                return {"success": False, "message": f"{label} must be 0 or more."}, 400
+            flash(f"{label} must be 0 or more.", "error")
+            return redirect(url_for("dashboard"))
+
+    friends_count = str(int(friends_count))
+    best_combo = str(int(best_combo))
+
     display_name = user.get("global_name") or user.get("username", "")
     payload_data = {
         "username": duo_username or display_name,
@@ -326,15 +347,19 @@ def update():
         "since_when_account": since_when,
     }
 
+    first_time = ok and not activated
     entry["activated"] = ok
     subs[discord_user_id] = entry
     save_subs(subs)
 
     if ok:
+        record_rate_limit("update")
         if is_xhr:
-            return {"success": True, "message": "Widget updated successfully!"}
+            return {"success": True, "message": "Widget updated successfully!", "show_guide": first_time}
         flash("Widget updated successfully! Auto-refresh every 10min.", "success")
         session["just_updated"] = True
+        if first_time:
+            session["show_widget_guide"] = True
     else:
         if is_xhr:
             return {"success": False, "message": f"Discord API error: {text}"}, 400
@@ -344,7 +369,7 @@ def update():
 
 
 @app.route("/logout", methods=["POST"])
-@rate_limit
+@rate_limit("logout")
 def logout():
     user = session.get("user")
     access_token = session.get("access_token")
@@ -379,6 +404,7 @@ def logout():
             except Exception:
                 pass
 
+    record_rate_limit("logout")
     session.clear()
     return redirect(url_for("index"))
 

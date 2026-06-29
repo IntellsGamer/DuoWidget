@@ -357,6 +357,29 @@
       background: var(--surface-alt);
       color: var(--text);
     }
+
+    .widget-guide-step {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.7rem 0.85rem;
+      background: var(--accent-subtle);
+      border-radius: var(--radius-xs);
+      border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+    }
+    .widget-guide-step .step-num {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -473,7 +496,7 @@
   <script>
     function setFieldsDisabled(disabled) {
       ['duo_username','friends_count','best_combo'].forEach(function(id) {
-        document.getElementById(id).disabled = disabled;
+        document.getElementById(id).readOnly = disabled;
       });
     }
 
@@ -524,6 +547,7 @@
           toast.style.borderColor = 'rgba(34,197,94,0.25)';
           toast.style.color = '#4ade80';
           showFlash(res.data.message, 'success');
+          if (res.data.show_guide) { showWidgetGuide(); }
         } else {
           var msg = res.data.message || res.data.error || '';
           toast.innerHTML = '<i class="fa-regular fa-circle-xmark" style="margin-right:0.35rem;"></i> ' + (msg || 'Update failed');
@@ -643,6 +667,19 @@
       })();
     }
     {% endif %}
+
+    function showWidgetGuide() {
+      var modal = document.getElementById('widgetGuideModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeWidgetGuide() {
+      document.getElementById('widgetGuideModal').style.display = 'none';
+    }
+
+    {% if show_widget_guide %}
+    document.addEventListener('DOMContentLoaded', showWidgetGuide);
+    {% endif %}
   </script>
 
   {% if not is_activated %}
@@ -654,5 +691,32 @@
     </div>
   </div>
   {% endif %}
+
+  <div id="widgetGuideModal" style="display:none;position:fixed;inset:0;z-index:110;background:rgba(0,0,0,0.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+    <div class="glass" style="padding:1.75rem;max-width:420px;width:90%;position:relative;">
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem;">
+        <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent);font-size:1.1rem;"></i>
+        <h2 style="font-size:1rem;font-weight:600;">Widget Activated!</h2>
+      </div>
+      <p style="color:var(--text-secondary);font-size:0.8rem;margin-bottom:1.25rem;line-height:1.5;">
+        Your stats are now syncing. Add the widget to your Discord profile:
+      </p>
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        <div class="widget-guide-step">
+          <span class="step-num">1</span>
+          <span style="font-size:0.85rem;font-weight:500;">Go to your Discord <strong>Profile</strong></span>
+        </div>
+        <div class="widget-guide-step">
+          <span class="step-num">2</span>
+          <span style="font-size:0.85rem;font-weight:500;">Tap <strong>Board</strong>, then <strong>Add Widget</strong></span>
+        </div>
+        <div class="widget-guide-step">
+          <span class="step-num">3</span>
+          <span style="font-size:0.85rem;font-weight:500;">Scroll down &amp; select <strong>DuoWidget</strong></span>
+        </div>
+      </div>
+      <button onclick="closeWidgetGuide()" class="btn btn-primary btn-full" style="margin-top:1.25rem;padding:0.75rem;">Got it</button>
+    </div>
+  </div>
 </body>
 </html>
