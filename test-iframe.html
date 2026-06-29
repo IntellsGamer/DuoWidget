@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Iframe Test</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; text-align: center; }
+    iframe { width: 90%; height: 500px; border: 2px solid #ccc; border-radius: 8px; }
+    .note { margin-top: 1rem; color: #666; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h2>Iframe Test</h2>
+  <p>If the page loads inside the iframe, <code>frame-ancestors</code> is NOT working.</p>
+  <iframe src="https://yourdomain.com"></iframe>
+  <p class="note">Expected: blank iframe or "Refused to connect" error in browser console.</p>
+</body>
+</html>
