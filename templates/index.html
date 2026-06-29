@@ -363,17 +363,31 @@
         <p style="font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ user.global_name or user.username }}</p>
         <p style="color:var(--text-muted);font-size:0.7rem;font-family:var(--font-mono);">Connected</p>
       </div>
-      <a href="{{ url_for('dashboard') }}" style="
-        padding:0.45rem 1rem;
-        background:var(--surface);
-        border:1px solid var(--border);
-        border-radius:10px;
-        color:var(--text);
-        font-size:0.85rem;
-        font-weight:500;
-        text-decoration:none;
-        transition:all 0.2s;
-      " onmouseover="this.style.background='var(--accent-subtle)';this.style.borderColor='var(--accent-glow)'" onmouseout="this.style.background='var(--surface)';this.style.borderColor='var(--border)'">Dashboard</a>
+      <div style="display:flex;gap:0.35rem;">
+        <a href="{{ url_for('setup') }}" style="
+          padding:0.45rem 0.75rem;
+          background:var(--surface);
+          border:1px solid var(--border);
+          border-radius:10px;
+          color:var(--text);
+          font-size:0.78rem;
+          font-weight:500;
+          text-decoration:none;
+          transition:all 0.2s;
+          white-space:nowrap;
+        " onmouseover="this.style.background='var(--accent-subtle)';this.style.borderColor='var(--accent-glow)'" onmouseout="this.style.background='var(--surface)';this.style.borderColor='var(--border)'"><i class="fa-solid fa-robot" style="margin-right:0.2rem;"></i> Bot</a>
+        <a href="{{ url_for('dashboard') }}" style="
+          padding:0.45rem 1rem;
+          background:var(--surface);
+          border:1px solid var(--border);
+          border-radius:10px;
+          color:var(--text);
+          font-size:0.85rem;
+          font-weight:500;
+          text-decoration:none;
+          transition:all 0.2s;
+        " onmouseover="this.style.background='var(--accent-subtle)';this.style.borderColor='var(--accent-glow)'" onmouseout="this.style.background='var(--surface)';this.style.borderColor='var(--border)'">Dashboard</a>
+      </div>
     </div>
     {% else %}
     <a href="{{ oauth_url }}" class="btn-discord">

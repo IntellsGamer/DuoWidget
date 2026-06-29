@@ -164,3 +164,8 @@ cython_debug/
 *.db
 
 test-iframe.html
+
+.secret_key
+*.zip
+
+data/*

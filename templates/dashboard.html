@@ -398,6 +398,9 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:0.5rem;">
+        <a href="{{ url_for('setup') }}" class="theme-btn" style="color:{% if bot_configured %}var(--green){% else %}var(--text-muted){% endif %};">
+          <i class="fa-solid fa-robot"></i> {% if bot_configured %}Bot OK{% else %}Bot Setup{% endif %}
+        </a>
         <button id="themeToggle" class="theme-btn"><i class="fa-regular fa-sun"></i> Light</button>
         <form action="{{ url_for('logout') }}" method="POST" style="display:inline;"><button type="submit" style="color:var(--text-muted);font-size:0.8rem;font-weight:500;background:none;border:none;cursor:pointer;padding:0.4rem 0.8rem;border-radius:var(--radius-2xs);transition:all 0.15s;font-family:var(--font);" onmouseover="this.style.color='var(--text)';this.style.background='var(--surface)'" onmouseout="this.style.color='var(--text-muted)';this.style.background='transparent'">Disconnect</button></form>
       </div>
@@ -430,6 +433,20 @@
         <h2 style="font-size:1rem;font-weight:600;"><i class="fa-solid fa-chart-simple" style="margin-right:0.35rem;color:var(--accent);"></i>Duolingo Stats</h2>
         <span class="badge" style="padding:0.25rem 0.6rem;font-size:0.65rem;gap:0.35rem;"><i class="fa-solid fa-arrows-rotate" style="font-size:0.6rem;animation:spin 3s linear infinite;"></i> sync 10m</span>
       </div>
+
+      {% if not bot_configured %}
+      <div style="background:var(--accent-subtle);border:1px solid var(--accent-glow);border-radius:var(--radius-xs);padding:1rem;text-align:center;margin-bottom:1rem;position:relative;z-index:1;">
+        <i class="fa-solid fa-robot" style="font-size:1.5rem;color:var(--accent);margin-bottom:0.5rem;display:block;"></i>
+        <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.3rem;">Bot Not Configured</h3>
+        <p style="color:var(--text-secondary);font-size:0.8rem;margin-bottom:0.75rem;line-height:1.4;">
+          You need to set up your own Discord bot before using the widget.
+          Each user brings their own bot — it only takes a few minutes.
+        </p>
+        <a href="{{ url_for('setup') }}" class="btn btn-primary" style="padding:0.6rem 1.2rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.4rem;">
+          <i class="fa-solid fa-wrench"></i> Set Up Bot
+        </a>
+      </div>
+      {% endif %}
 
       <style>
         @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
@@ -481,8 +498,8 @@
           <input type="text" name="since_when_account" id="since_when_account" placeholder="—" readonly required class="input-field" value="{{ stats.since_when_account }}">
         </div>
 
-        <button type="submit" id="updateBtn" class="btn btn-primary btn-full" style="padding:0.8rem;font-size:0.95rem;">
-          Update Widget
+        <button type="submit" id="updateBtn" class="btn btn-primary btn-full" style="padding:0.8rem;font-size:0.95rem;{% if not bot_configured %}opacity:0.4;cursor:not-allowed;pointer-events:none;{% endif %}">
+          {% if bot_configured %}Update Widget{% else %}Set Up Bot First{% endif %}
         </button>
       </form>
 
