@@ -10,13 +10,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
     * { scrollbar-width: thin; scrollbar-color: var(--border) var(--bg); }
-
     :root {
       --bg: #07070d;
       --bg-alt: #0c0c14;
@@ -47,7 +45,6 @@
       --font: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-
     [data-theme="light"] {
       --bg: #e8ecf0;
       --bg-alt: #dce0e6;
@@ -72,7 +69,6 @@
       --orange-bg: rgba(217,119,6,0.08);
       --orange-border: rgba(217,119,6,0.15);
     }
-
     body {
       font-family: var(--font);
       background: var(--bg);
@@ -83,370 +79,58 @@
       overflow-x: hidden;
       transition: background 0.3s, color 0.3s;
     }
-
-    .hero-bg {
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(circle at 20% 30%, rgba(88,101,242,0.12) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(0,255,136,0.06) 0%, transparent 50%),
-        radial-gradient(circle at 50% 80%, rgba(88,101,242,0.04) 0%, transparent 40%);
-      z-index: 0;
-      pointer-events: none;
-      transition: opacity 0.3s;
-    }
-
-    [data-theme="light"] .hero-bg {
-      background:
-        radial-gradient(circle at 20% 30%, rgba(74,86,214,0.08) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(0,180,100,0.04) 0%, transparent 50%),
-        radial-gradient(circle at 50% 80%, rgba(74,86,214,0.04) 0%, transparent 40%);
-    }
-
-    .grid-bg {
-      position: fixed;
-      inset: 0;
-      background-image:
-        radial-gradient(circle at 1px 1px, rgba(255,255,255,0.025) 1px, transparent 0);
-      background-size: 24px 24px;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    [data-theme="light"] .grid-bg {
-      background-image:
-        radial-gradient(circle at 1px 1px, rgba(0,0,0,0.04) 1px, transparent 0);
-    }
-
-    .glass {
-      position: relative;
-      z-index: 1;
-      background: var(--surface);
-      backdrop-filter: blur(40px);
-      -webkit-backdrop-filter: blur(40px);
-      border-radius: var(--radius);
-      box-shadow:
-        0 0 0 1px var(--border),
-        0 24px 80px rgba(0,0,0,0.3);
-      transition: background 0.3s, box-shadow 0.3s;
-    }
-
-    .glass::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: var(--radius);
-      padding: 1px;
-      background: linear-gradient(135deg, var(--accent-glow), transparent 40%, transparent 60%, rgba(0,255,136,0.04));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      mask-composite: exclude;
-      pointer-events: none;
-    }
-
-    .glass-sm {
-      position: relative;
-      z-index: 1;
-      background: var(--surface);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      transition: background 0.3s;
-    }
-
-    .gradient-text {
-      background: linear-gradient(135deg, var(--text) 25%, var(--text-secondary));
-      background-clip: text;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .input-field {
-      width: 100%;
-      padding: 0.7rem 1rem;
-      background: color-mix(in srgb, var(--surface) 60%, transparent);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-2xs);
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      outline: none;
-      transition: all 0.2s ease;
-    }
+    .hero-bg { position: fixed; inset: 0; background: radial-gradient(circle at 20% 30%, rgba(88,101,242,0.12) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(0,255,136,0.06) 0%, transparent 50%), radial-gradient(circle at 50% 80%, rgba(88,101,242,0.04) 0%, transparent 40%); z-index: 0; pointer-events: none; }
+    .grid-bg { position: fixed; inset: 0; background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.025) 1px, transparent 0); background-size: 24px 24px; z-index: 0; pointer-events: none; }
+    .glass { position: relative; z-index: 1; background: var(--surface); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: var(--radius); box-shadow: 0 0 0 1px var(--border), 0 24px 80px rgba(0,0,0,0.3); }
+    .glass::before { content: ''; position: absolute; inset: 0; border-radius: var(--radius); padding: 1px; background: linear-gradient(135deg, var(--accent-glow), transparent 40%, transparent 60%, rgba(0,255,136,0.04)); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite: exclude; pointer-events: none; }
+    .glass-sm { position: relative; z-index: 1; background: var(--surface); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .gradient-text { background: linear-gradient(135deg, var(--text) 25%, var(--text-secondary)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .input-field { width: 100%; padding: 0.7rem 1rem; background: color-mix(in srgb, var(--surface) 60%, transparent); border: 1px solid var(--border); border-radius: var(--radius-2xs); color: var(--text); font-family: var(--font-mono); font-size: 0.82rem; outline: none; transition: all 0.2s ease; }
     .input-field::placeholder { color: var(--text-faint); }
     .input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
-    .input-field:read-only { color: var(--text-muted); cursor: not-allowed; }
-
-    .label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 0.35rem;
-      letter-spacing: 0.01em;
-    }
-
-    .btn {
-      padding: 0.7rem 1.2rem;
-      border: none;
-      border-radius: var(--radius-2xs);
-      font-family: var(--font);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-      color: #fff;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 8px 32px var(--accent-glow);
-    }
+    .label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.35rem; letter-spacing: 0.01em; }
+    .btn { padding: 0.7rem 1.2rem; border: none; border-radius: var(--radius-2xs); font-family: var(--font); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 8px 32px var(--accent-glow); }
     .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 12px 48px var(--accent-glow); }
     .btn-primary:active { transform: translateY(0) scale(0.99); }
     .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
     .btn-full { width: 100%; }
-
-    .btn-secondary {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
+    .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
     .btn-secondary:hover { background: var(--surface-alt); }
-
-    .btn-danger {
-      background: var(--red-bg);
-      border: 1px solid var(--red);
-      color: var(--red);
-    }
+    .btn-danger { background: var(--red-bg); border: 1px solid var(--red); color: var(--red); }
     .btn-danger:hover { background: color-mix(in srgb, var(--red-bg) 70%, var(--red)); }
-
-    @keyframes dotPulse {
-      0%, 80%, 100% { opacity: 0; }
-      40% { opacity: 1; }
-    }
-    .dots span {
-      display: inline-block;
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: currentColor;
-      margin: 0 2px;
-      animation: dotPulse 1.4s infinite;
-    }
+    @keyframes dotPulse { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
+    .dots span { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; margin: 0 2px; animation: dotPulse 1.4s infinite; }
     .dots span:nth-child(2) { animation-delay: 0.2s; }
     .dots span:nth-child(3) { animation-delay: 0.4s; }
-
-    .alert {
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius-xs);
-      font-size: 0.85rem;
-      animation: slideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      background: var(--red-bg);
-      border: 1px solid var(--red);
-      color: var(--red);
-    }
-    .alert.alert-success {
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-      color: var(--green);
-    }
-    .alert.alert-info {
-      background: var(--accent-subtle);
-      border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
-      color: var(--accent);
-    }
-
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .spinner {
-      display: inline-block;
-      width: 1rem;
-      height: 1rem;
-      border: 2px solid rgba(255,255,255,0.12);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-    }
+    .alert { padding: 0.75rem 1rem; border-radius: var(--radius-xs); font-size: 0.85rem; animation: slideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1); background: var(--red-bg); border: 1px solid var(--red); color: var(--red); }
+    .alert.alert-success { background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green); }
+    .alert.alert-info { background: var(--accent-subtle); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); color: var(--accent); }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .spinner { display: inline-block; width: 1rem; height: 1rem; border: 2px solid rgba(255,255,255,0.12); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-
-    .step-card {
-      padding: 1rem 1.1rem;
-      background: var(--surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-xs);
-      transition: all 0.2s;
-    }
-    .step-card.active {
-      border-color: var(--accent-glow);
-      background: var(--accent-subtle);
-    }
-    .step-card.done {
-      border-color: var(--green-border);
-      background: var(--green-bg);
-    }
-
-    .step-indicator {
-      width: 2rem;
-      height: 2rem;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.75rem;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
+    .step-card { padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius-xs); transition: all 0.2s; }
+    .step-indicator { width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
     .step-indicator.pending { background: var(--surface); border: 1px solid var(--border); color: var(--text-faint); }
     .step-indicator.active { background: var(--accent); color: #fff; box-shadow: 0 0 16px var(--accent-glow); }
     .step-indicator.done { background: var(--green); color: #fff; }
-
-    .theme-btn {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.4rem 0.8rem;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--text-muted);
-      font-family: var(--font);
-      font-size: 0.75rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-decoration: none;
-    }
-    .theme-btn:hover {
-      background: var(--surface-alt);
-      color: var(--text);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      font-family: var(--font-mono);
-      font-size: 0.55rem;
-      font-weight: 600;
-      padding: 0.15rem 0.4rem;
-      border-radius: 999px;
-      background: var(--accent-subtle);
-      color: var(--accent);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    code {
-      font-family: var(--font-mono);
-      background: var(--surface-alt);
-      padding: 0.15rem 0.4rem;
-      border-radius: 4px;
-      font-size: 0.78rem;
-      color: var(--accent);
-      border: 1px solid var(--border-light);
-      word-break: break-all;
-    }
-
-    .cmd-block {
-      font-family: var(--font-mono);
-      background: var(--bg-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-2xs);
-      padding: 0.75rem 1rem;
-      font-size: 0.75rem;
-      line-height: 1.6;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-all;
-      color: var(--text-secondary);
-      position: relative;
-    }
-    .cmd-block .copy-btn {
-      position: absolute;
-      top: 0.4rem;
-      right: 0.4rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: var(--text-muted);
-      padding: 0.2rem 0.5rem;
-      font-size: 0.65rem;
-      cursor: pointer;
-      font-family: var(--font);
-      transition: all 0.15s;
-    }
+    .theme-btn { display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-muted); font-family: var(--font); font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+    .theme-btn:hover { background: var(--surface-alt); color: var(--text); }
+    code { font-family: var(--font-mono); background: var(--surface-alt); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.78rem; color: var(--accent); border: 1px solid var(--border-light); word-break: break-all; }
+    .cmd-block { font-family: var(--font-mono); background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius-2xs); padding: 0.75rem 1rem; font-size: 0.75rem; line-height: 1.6; overflow-x: auto; white-space: pre-wrap; word-break: break-all; color: var(--text-secondary); position: relative; }
+    .cmd-block .copy-btn { position: absolute; top: 0.4rem; right: 0.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; color: var(--text-muted); padding: 0.2rem 0.5rem; font-size: 0.65rem; cursor: pointer; font-family: var(--font); transition: all 0.15s; }
     .cmd-block .copy-btn:hover { background: var(--accent-subtle); color: var(--accent); }
-
-    .glow-orb {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      filter: blur(60px);
-      opacity: 0.35;
-      z-index: 0;
-    }
+    .glow-orb { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(60px); opacity: 0.35; z-index: 0; }
     .glow-orb-1 { width: 140px; height: 140px; top: -50px; right: -40px; background: color-mix(in srgb, var(--accent) 20%, transparent); animation: orbFloat 14s ease-in-out infinite alternate; }
     .glow-orb-2 { width: 100px; height: 100px; bottom: -30px; left: -30px; background: color-mix(in srgb, var(--green) 10%, transparent); animation: orbFloat 18s ease-in-out infinite alternate-reverse; }
-
-    @keyframes orbFloat {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(24px, -18px) scale(1.25); }
-    }
-
-    .widget-guide-content {
-      display: none;
-    }
-    .widget-guide-content.show {
-      display: block;
-      animation: slideDown 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .guide-section {
-      border-left: 2px solid var(--border);
-      padding-left: 1rem;
-      margin: 0.75rem 0;
-    }
-    .guide-section h4 {
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 0.5rem;
-      color: var(--text);
-    }
-    .guide-step-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.6rem;
-      padding: 0.4rem 0;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-    }
-    .guide-step-item .bullet {
-      width: 1.1rem;
-      height: 1.1rem;
-      border-radius: 50%;
-      background: var(--accent-subtle);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.6rem;
-      font-weight: 700;
-      flex-shrink: 0;
-      margin-top: 0.15rem;
-    }
-    .guide-step-item .val {
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      background: var(--surface-alt);
-      padding: 0.05rem 0.3rem;
-      border-radius: 3px;
-    }
+    @keyframes orbFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(24px, -18px) scale(1.25); } }
+    .widget-guide-content { display: none; }
+    .widget-guide-content.show { display: block; animation: slideDown 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .guide-section { border-left: 2px solid var(--border); padding-left: 1rem; margin: 0.75rem 0; }
+    .guide-section h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text); }
+    .guide-step-item { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.4rem 0; font-size: 0.82rem; color: var(--text-secondary); }
+    .guide-step-item .bullet { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--accent-subtle); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 700; flex-shrink: 0; margin-top: 0.15rem; }
+    .guide-step-item .val { color: var(--text); font-family: var(--font-mono); font-size: 0.75rem; background: var(--surface-alt); padding: 0.05rem 0.3rem; border-radius: 3px; }
   </style>
 </head>
 <body>
@@ -464,7 +148,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:0.5rem;">
         <button id="themeToggle" class="theme-btn"><i class="fa-regular fa-sun"></i> Light</button>
-        <a href="{{ url_for('dashboard') }}" class="theme-btn"><i class="fa-regular fa-gauge-high"></i> Dashboard</a>
+        <a href="{{ url_for('dashboard') }}" class="theme-btn"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
       </div>
     </header>
 
@@ -476,30 +160,36 @@
       {% endif %}
     {% endwith %}
 
-    <!-- Step Progress -->
-    <div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;align-items:center;">
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3rem;">
+    {% set creds = existing_creds %}
+    {% set has_creds = creds and creds.client_id %}
+
+    <div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;align-items:center;flex-wrap:wrap;">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3rem;min-width:3.5rem;">
         <div class="step-indicator done" id="step1Dot"><i class="fa-solid fa-check" style="font-size:0.65rem;"></i></div>
         <span style="font-size:0.6rem;color:var(--text-muted);font-weight:500;">Discord</span>
       </div>
-      <div style="flex:0 0 2rem;height:1px;background:var(--border);"></div>
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3rem;">
-        <div class="step-indicator active" id="step2Dot">2</div>
-        <span style="font-size:0.6rem;color:var(--accent);font-weight:600;">Bot Creds</span>
+      <div style="flex:0 0 1.5rem;height:1px;background:var(--border);"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3rem;min-width:3.5rem;">
+        <div class="step-indicator active" id="step2Dot" style="font-size:0.75rem;">2</div>
+        <span style="font-size:0.6rem;color:var(--accent);font-weight:600;">Dev Portal</span>
       </div>
-      <div style="flex:0 0 2rem;height:1px;background:var(--border);"></div>
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3rem;">
-        <div class="step-indicator pending" id="step3Dot">3</div>
+      <div style="flex:0 0 1.5rem;height:1px;background:var(--border);"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3rem;min-width:3.5rem;">
+        <div class="step-indicator pending" id="step3Dot" style="font-size:0.75rem;">3</div>
+        <span style="font-size:0.6rem;color:var(--text-faint);font-weight:500;">Callback URL</span>
+      </div>
+      <div style="flex:0 0 1.5rem;height:1px;background:var(--border);"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3rem;min-width:3.5rem;">
+        <div class="step-indicator pending" id="step4Dot" style="font-size:0.75rem;">4</div>
+        <span style="font-size:0.6rem;color:var(--text-faint);font-weight:500;">Credentials</span>
+      </div>
+      <div style="flex:0 0 1.5rem;height:1px;background:var(--border);"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3rem;min-width:3.5rem;">
+        <div class="step-indicator pending" id="step5Dot" style="font-size:0.75rem;">5</div>
         <span style="font-size:0.6rem;color:var(--text-faint);font-weight:500;">Authorize</span>
-      </div>
-      <div style="flex:0 0 2rem;height:1px;background:var(--border);"></div>
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3rem;">
-        <div class="step-indicator pending" id="step4Dot">4</div>
-        <span style="font-size:0.6rem;color:var(--text-faint);font-weight:500;">Widget</span>
       </div>
     </div>
 
-    <!-- Main Setup Card -->
     <div class="glass" style="padding:1.75rem;overflow:hidden;">
       <div class="glow-orb glow-orb-1"></div>
       <div class="glow-orb glow-orb-2"></div>
@@ -510,58 +200,40 @@
         <div style="margin-bottom:1.25rem;">
           <h2 style="font-size:1.05rem;font-weight:600;margin-bottom:0.4rem;">
             <i class="fa-solid fa-robot" style="color:var(--accent);margin-right:0.35rem;"></i>
-            Configure Your Bot
+            {% if has_creds %}Edit Your Bot{% else %}Configure Your Bot{% endif %}
           </h2>
           <p style="color:var(--text-secondary);font-size:0.82rem;line-height:1.5;">
-            Since Discord's widget system uses <strong>one bot per app</strong>, each user must bring their own bot.
-            You'll create a Discord Application, grab its credentials, and authorize it — all <strong>step by step</strong>.
+            {% if has_creds %}
+              Your bot is already configured. You can update the credentials below or 
+              <a href="{{ url_for('reset_bot') }}" style="color:var(--red);">reset and start over</a>.
+            {% else %}
+              Since Discord's widget system uses <strong>one bot per app</strong>, each user must bring their own bot.
+              You'll create a Discord Application, grab its credentials, and authorize it — all <strong>step by step</strong>.
+            {% endif %}
           </p>
-
-          <!-- Persistence explanation -->
           <div style="background:var(--green-bg);border:1px solid var(--green-border);border-radius:var(--radius-2xs);padding:0.7rem 0.85rem;margin-top:0.6rem;display:flex;gap:0.6rem;align-items:flex-start;">
             <i class="fa-solid fa-database" style="color:var(--green);font-size:0.85rem;margin-top:0.1rem;"></i>
             <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.5;">
-              <strong style="color:var(--green);">Persistent storage:</strong> Your bot credentials are saved to the server's disk
-              (<code style="font-size:0.7rem;">data/bots/your_discord_id.json</code>), <strong>not browser cookies</strong>.
-              If you clear cookies or switch devices, just <strong>log in again</strong> via the central app's Discord OAuth
-              (which only uses the .env credentials to identify you) — your saved bot will be instantly
-              re-associated from the server. No need to re-enter credentials.
+              <strong style="color:var(--green);">Persistent storage:</strong> Your bot credentials are saved to the server's disk, <strong>not browser cookies</strong>.
+              If you clear cookies or switch devices, just <strong>log in again</strong> — your saved bot will be instantly re-associated.
             </div>
           </div>
         </div>
 
-        <!-- Step 1: Create Discord App -->
-        <div class="step-card" style="margin-bottom:0.85rem;">
-          <div style="display:flex;align-items:flex-start;gap:0.75rem;">
-            <div class="step-indicator" style="width:1.75rem;height:1.75rem;font-size:0.65rem;background:var(--accent);color:#fff;flex-shrink:0;">1</div>
-            <div style="flex:1;">
-              <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.3rem;">Create a Discord Application</h3>
-              <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:0.5rem;">
-                Go to the <a href="https://discord.com/developers/applications" target="_blank" style="color:var(--accent);">Discord Developer Portal</a>, click <strong>"New Application"</strong>, name it (e.g. "DuoWidget"), and create it.
-              </p>
-              <div style="background:var(--orange-bg);border:1px solid var(--orange-border);border-radius:var(--radius-2xs);padding:0.6rem 0.85rem;">
-                <p style="font-size:0.78rem;color:var(--orange);">
-                  <i class="fa-regular fa-circle-exclamation" style="margin-right:0.3rem;"></i>
-                  <strong>Important:</strong> In the <strong>Games Tab → Social SDK</strong>, fill in random data (Discord doesn't validate it).
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ⚡ Step 1.5: Enable Widget Experiment (BEFORE widget tab) -->
+        <!-- ⚡ STEP 2: Enable Widget Experiment -->
         <div class="step-card" style="margin-bottom:0.85rem;border-color:var(--orange-border);background:var(--orange-bg);">
           <div style="display:flex;align-items:flex-start;gap:0.75rem;">
-            <div class="step-indicator" style="width:1.75rem;height:1.75rem;font-size:0.65rem;background:var(--orange);color:#fff;flex-shrink:0;">⚡</div>
+            <div class="step-indicator" style="width:1.75rem;height:1.75rem;font-size:0.65rem;background:var(--orange);color:#fff;flex-shrink:0;"><i class="fa-solid fa-bolt-lightning"></i></div>
             <div style="flex:1;">
               <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.3rem;">Enable the Widget Experiment</h3>
               <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:0.5rem;line-height:1.5;">
-                The Widget tab is part of an <strong>experiment</strong> in Discord and is <strong>NOT visible by default</strong>.
-                You must run this code in the Discord client first:
+                The Widget tab is part of a Discord <strong>experiment</strong> and is <strong>NOT visible by default</strong>.
+                After you finish the next step and open your Application in the Developer Portal,
+                press <strong>F12</strong> to open dev tools, go to the <strong>Console</strong> tab,
+                type <code>allow pasting</code> if asked, then paste this code:
               </p>
               <div class="cmd-block" style="margin-bottom:0.4rem;">
                 <button class="copy-btn" onclick="copyExperimentCode()">Copy</button>
-                <span style="font-size:0.7rem;color:var(--text-faint);display:block;margin-bottom:0.3rem;">Open Discord → Press <strong>F12</strong> → Console tab → allow pasting if asked → paste this:</span>
                 <code id="experimentCode" style="font-size:0.72rem;background:transparent;border:none;color:var(--text-secondary);padding:0;white-space:pre-wrap;display:block;font-family:var(--font-mono);">
 let _mods = webpackChunkdiscord_developers.push([[Symbol()],{},r=>r.c]);
 webpackChunkdiscord_developers.pop();
@@ -582,8 +254,38 @@ findByProps("getAll").getAll().find(e=>e.getName() === "ApexExperimentStore").cr
               <div style="background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:var(--radius-2xs);padding:0.5rem 0.7rem;">
                 <p style="font-size:0.75rem;color:var(--orange);line-height:1.5;">
                   <i class="fa-solid fa-triangle-exclamation" style="margin-right:0.3rem;"></i>
-                  <strong>After running the code:</strong> Go back to the Developer Portal applications list, then click into your application again. <strong>DO NOT REFRESH</strong> the page or the Widget tab will disappear! The tab only appears because the experiment was temporarily enabled.
+                  <strong>Important:</strong> After running the code, navigate to <strong>Games Tab → Widget</strong> in your app.
+                  <strong>DO NOT REFRESH</strong> or the Widget tab will disappear! The experiment only lasts this session.
                 </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1: Create Discord App -->
+        <div class="step-card" style="margin-bottom:0.85rem;">
+          <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+            <div class="step-indicator" style="width:1.75rem;height:1.75rem;font-size:0.65rem;background:var(--accent);color:#fff;flex-shrink:0;">1</div>
+            <div style="flex:1;">
+              <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.3rem;">Create a Discord Application</h3>
+              <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:0.5rem;">
+                Go to the <a href="https://discord.com/developers/applications" target="_blank" style="color:var(--accent);">Discord Developer Portal</a>, click <strong>"New Application"</strong>, name it (e.g. "DuoWidget"), and create it.
+              </p>
+              <div style="background:var(--orange-bg);border:1px solid var(--orange-border);border-radius:var(--radius-2xs);padding:0.6rem 0.85rem;margin-bottom:0.5rem;">
+                <p style="font-size:0.78rem;color:var(--orange);">
+                  <i class="fa-regular fa-circle-question" style="margin-right:0.3rem;"></i>
+                  <strong>Important:</strong> In <strong>Games Tab → Social SDK</strong>, fill in random data (Discord doesn't validate it).
+                </p>
+              </div>
+              <div style="background:var(--accent-subtle);borderthe:1px solid var(--accent-glow);border-radius:var(--radius-2xs);padding:0.6rem 0.85rem;">
+                <p style="font-size:0.78rem;color:var(--text-secondary);line-height:1.5;">
+                  <i class="fa-solid fa-image" style="margin-right:0.3rem;color:var(--accent);"></i>
+                  <strong>Optional but recommended:</strong> In <strong>General Information</strong>, upload the 
+                  <strong>duolingo-icon.svg</strong> as your app icon for a better look:
+                </p>
+                <a href="{{ url_for('static', filename='duolingo-icon.svg') }}" download class="btn btn-secondary" style="margin-top:0.35rem;padding:0.35rem 0.8rem;font-size:0.75rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.3rem;">
+                  <i class="fa-solid fa-download"></i> Download duolingo-icon.svg
+                </a>
               </div>
             </div>
           </div>
@@ -593,167 +295,185 @@ findByProps("getAll").getAll().find(e=>e.getName() === "ApexExperimentStore").cr
           <i class="fa-regular fa-rectangle-ad" style="margin-right:0.3rem;"></i> Show full widget configuration guide
         </button>
 
-        <!-- Widget Configuration Guide (collapsible) -->
+        <!-- Widget Guide -->
         <div id="widgetGuide" class="widget-guide-content" style="margin-bottom:0.85rem;">
           <div class="glass-sm" style="padding:1.1rem;">
             <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.4rem;">
-              <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent);"></i>
-              Discord Widget Configuration Guide
+              <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent);"></i> Widget Configuration Guide
             </h3>
             <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:1rem;line-height:1.5;">
-              Follow these steps exactly in the <strong>Discord Developer Portal → Your Application → Games Tab → Widget tab</strong>.
-              Note: Go to <strong>Developer Portal → Your App → Games Tab → Social SDK</strong> and fill in random data first (Discord requires it but doesn't validate). Then go to Widget tab.
+              In <strong>Developer Portal → Your App → Games Tab → Widget tab</strong>.
+              Remember: <strong>DO NOT REFRESH</strong> this page or the Widget tab disappears!
+              After saving + publishing, add the widget to your profile via Discord settings.
             </p>
 
-            <!-- WIDGET TOP -->
             <div class="guide-section">
-              <h4><i class="fa-regular fa-arrow-up-from-bracket" style="margin-right:0.3rem;"></i> Widget Top (Hero Layout)</h4>
-              <div class="guide-step-item">
-                <span class="bullet">1</span>
-                <span><strong>Select Layout</strong> → choose <span class="val">Hero</span></span>
-              </div>
-              <div class="guide-step-item">
-                <span class="bullet">2</span>
-                <span><strong>Content → Image</strong> → Value Type: <span class="val">Application Asset</span> → Asset Key: upload <strong>hero.gif</strong> (download below) → choose it</span>
-              </div>
-              <div class="guide-step-item">
-                <span class="bullet">3</span>
-                <span><strong>Title</strong> → Type: <span class="val">Text</span> → Value Type: <span class="val">Custom String</span> → Content: <span class="val">Duolingo</span></span>
-              </div>
-              <div class="guide-step-item">
-                <span class="bullet">4</span>
-                <span><strong>Subtitle 1</strong> → Type: <span class="val">Text</span> → Value Type: <span class="val">User Data</span> → Key: <span class="val">duousername</span></span>
-              </div>
+              <h4><i class="fa-solid fa-arrow-up-from-bracket" style="margin-right:0.3rem;"></i> Widget Top (Hero)</h4>
+              <div class="guide-step-item"><span class="bullet">1</span><span><strong>Layout</strong> → <span class="val">Hero</span></span></div>
+              <div class="guide-step-item"><span class="bullet">2</span><span><strong>Content → Image</strong> → Value Type: <span class="val">Application Asset</span> → upload <strong>hero.gif</strong></span></div>
+              <div class="guide-step-item"><span class="bullet">3</span><span><strong>Title</strong> → Type: <span class="val">Text</span> → Custom String: <span class="val">Duolingo</span></span></div>
+              <div class="guide-step-item"><span class="bullet">4</span><span><strong>Subtitle 1</strong> → Type: <span class="val">Text</span> → User Data → Key: <span class="val">duousername</span></span></div>
             </div>
 
-            <!-- WIDGET BOTTOM -->
             <div class="guide-section" style="margin-top:0.85rem;">
-              <h4><i class="fa-regular fa-arrow-down-to-bracket" style="margin-right:0.3rem;"></i> Widget Bottom (Stats Grid)</h4>
-              <div class="guide-step-item">
-                <span class="bullet">1</span>
-                <span><strong>Select Layout</strong> → choose <span class="val">Stats Grid</span></span>
-              </div>
-
-              <p style="font-size:0.78rem;color:var(--text-muted);margin:0.5rem 0 0.3rem;font-weight:500;">Configure each stat slot:</p>
-
-              <div class="guide-step-item"><span class="bullet">S1</span><span>Type: <span class="val">User Data</span> → Key: <span class="val">win_streak</span> → Label: <span class="val">Winstreak</span></span></div>
-              <div class="guide-step-item"><span class="bullet">S2</span><span>Type: <span class="val">User Data</span> → Key: <span class="val">xp_count</span> → Label: <span class="val">XP</span></span></div>
-              <div class="guide-step-item"><span class="bullet">S3</span><span>Type: <span class="val">User Data</span> → Key: <span class="val">best_combo</span> → Label: <span class="val">Best Combo</span></span></div>
-              <div class="guide-step-item"><span class="bullet">S4</span><span>Type: <span class="val">User Data</span> → Key: <span class="val">friends_count</span> → Label: <span class="val">Friends</span></span></div>
-              <div class="guide-step-item"><span class="bullet">S5</span><span>Type: <span class="val">User Data</span> → Key: <span class="val">since_when_account</span> → Label: <span class="val">Since</span></span></div>
-              <div class="guide-step-item"><span class="bullet">S6</span><span>Type: <span class="val">Custom String</span> → Content: <span class="val">.idebugger</span> → Label: <span class="val">Made by</span></span></div>
+              <h4><i class="fa-solid fa-arrow-down-to-bracket" style="margin-right:0.3rem;"></i> Widget Bottom (Stats Grid)</h4>
+              <div class="guide-step-item"><span class="bullet">1</span><span><strong>Layout</strong> → <span class="val">Stats Grid</span></span></div>
+              <div class="guide-step-item"><span class="bullet">S1</span><span>Text → User Data: <span class="val">win_streak</span> → Label: Text → Custom String: <span class="val">Winstreak</span></span></div>
+              <div class="guide-step-item"><span class="bullet">S2</span><span>Text → User Data: <span class="val">xp_count</span> → Label: Text → Custom String: <span class="val">XP</span></span></div>
+              <div class="guide-step-item"><span class="bullet">S3</span><span>Text → User Data: <span class="val">best_combo</span> → Label: Text → Custom String: <span class="val">Best Combo</span></span></div>
+              <div class="guide-step-item"><span class="bullet">S4</span><span>Text → User Data: <span class="val">friends_count</span> → Label: Text → Custom String: <span class="val">Friends</span></span></div>
+              <div class="guide-step-item"><span class="bullet">S5</span><span>Text → User Data: <span class="val">since_when_account</span> → Label: Text → Custom String: <span class="val">Since</span></span></div>
+              <div class="guide-step-item"><span class="bullet">S6</span><span>Text → User Data: <span class="val">var1</span> → Label: Text → User Data: <span class="val">var2</span></span></div>
             </div>
 
-            <!-- Preview -->
             <div class="guide-section" style="margin-top:0.85rem;">
-              <h4><i class="fa-regular fa-eye" style="margin-right:0.3rem;"></i> Add Widget Preview</h4>
-              <div class="guide-step-item">
-                <span class="bullet">1</span>
-                <span><strong>Design</strong> → choose <span class="val">Hero</span> → <strong>Content → Hero Image</strong> → Value Type: <span class="val">Application Asset</span> → Asset Key: choose the <span class="val">hero.gif</span> you uploaded</span>
-              </div>
+              <h4><i class="fa-solid fa-eye" style="margin-right:0.3rem;"></i> Preview</h4>
+              <div class="guide-step-item"><span class="bullet">1</span><span><strong>Design</strong> → <span class="val">Hero</span> → Hero Image → choose the <span class="val">hero.gif</span></span></div>
+            </div>
+
+            <div style="margin-top:0.85rem;background:var(--orange-bg);border:1px solid var(--orange-border);border-radius:var(--radius-2xs);padding:0.6rem 0.85rem;">
+              <p style="font-size:0.78rem;color:var(--orange);line-height:1.5;">
+                <i class="fa-solid fa-triangle-exclamation" style="margin-right:0.3rem;"></i>
+                <strong>If you see "Your game stats are still syncing":</strong>
+                You haven't clicked <strong>Publish</strong> in the widget editor, OR the field names above don't match exactly.
+                The keys are: <code>duousername</code>, <code>win_streak</code>, <code>xp_count</code>, <code>best_combo</code>, 
+                <code>friends_count</code>, <code>since_when_account</code>, <code>var1</code>, <code>var2</code>.
+              </p>
             </div>
 
             <div style="margin-top:0.85rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-              <a href="{{ url_for('static', filename='hero.gif') }}" download class="btn btn-primary" style="padding:0.55rem 1rem;font-size:0.8rem;text-decoration:none;">
-                <i class="fa-regular fa-download" style="margin-right:0.3rem;"></i> Download hero.gif
+              <a href="{{ url_for('static', filename='hero.gif') }}" download class="btn btn-primary" style="padding:0.55rem 1rem;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.3rem;">
+                <i class="fa-solid fa-download"></i> Download hero.gif
+              </a>
+              <a href="{{ url_for('static', filename='duolingo-icon.svg') }}" download class="btn btn-secondary" style="padding:0.55rem 1rem;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.3rem;">
+                <i class="fa-solid fa-download"></i> Download duolingo-icon.svg
               </a>
             </div>
           </div>
         </div>
 
-        <!-- Step 2: Grab Credentials -->
+        <!-- Step 2: Unique callback URL -->
         <div class="step-card" style="margin-bottom:0.85rem;">
           <div style="display:flex;align-items:flex-start;gap:0.75rem;">
             <div class="step-indicator" style="width:1.75rem;height:1.75rem;font-size:0.65rem;background:var(--accent);color:#fff;flex-shrink:0;">2</div>
             <div style="flex:1;">
-              <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.3rem;">Get Your Bot Credentials</h3>
-              <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:0.6rem;">
-                In your Discord Application, go to:
+              <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.3rem;">Your Unique Callback URL</h3>
+              <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:0.3rem;">
+                In your Discord Application → <strong>OAuth2 → General</strong>, add this as a <strong>Redirect URI</strong>:
               </p>
-              <ul style="color:var(--text-secondary);font-size:0.78rem;padding-left:1.2rem;line-height:1.8;margin-bottom:0.6rem;">
-                <li><strong>OAuth2 → General</strong> → Copy <strong>Client ID</strong> and <strong>Client Secret</strong></li>
-                <li>Add <strong>YOUR unique callback URL</strong> as a <strong>Redirect URI</strong> (shown below)</li>
-                <li><strong>Bot → Reset Token</strong> → Copy the <strong>Bot Token</strong></li>
-              </ul>
-
-              <!-- Unique callback URL display -->
-              <div style="background:var(--accent-subtle);border:1px solid color-mix(in srgb, var(--accent) 20%, transparent);border-radius:var(--radius-2xs);padding:0.65rem 0.85rem;margin-bottom:0.6rem;display:flex;gap:0.5rem;align-items:flex-start;">
+              <div style="background:var(--accent-subtle);border:1px solid color-mix(in srgb, var(--accent) 20%, transparent);border-radius:var(--radius-2xs);padding:0.65rem 0.85rem;display:flex;gap:0.5rem;align-items:flex-start;">
                 <i class="fa-solid fa-link" style="color:var(--accent);font-size:0.8rem;margin-top:0.15rem;"></i>
                 <div style="flex:1;min-width:0;">
-                  <p style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;">
-                    <strong style="color:var(--accent);">Your unique callback URL</strong> — add this to your app's OAuth2 Redirects:
-                  </p>
                   <code id="callbackUrlDisplay" style="font-size:0.72rem;word-break:break-all;display:block;padding:0.35rem 0.5rem;background:var(--bg-alt);border:1px solid var(--border-light);border-radius:4px;color:var(--text);">{{ callback_url }}</code>
                   <button onclick="copyCallbackUrl()" class="btn btn-secondary" style="margin-top:0.35rem;padding:0.25rem 0.6rem;font-size:0.65rem;">Copy URL</button>
                 </div>
               </div>
-
-              <!-- Note: The experiment code is in step 1.5 above -->
-              <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:var(--radius-2xs);padding:0.5rem 0.7rem;margin-top:0.4rem;">
-                <p style="font-size:0.75rem;color:var(--text-muted);line-height:1.5;">
-                  <i class="fa-regular fa-circle-info" style="margin-right:0.3rem;color:var(--accent);"></i>
-                  <strong>Already completed step 1.5?</strong> The experiment code that enables the Widget tab is in the ⚡ step above. Make sure you ran it <strong>before</strong> navigating to the Widget tab in the Developer Portal.
-                </p>
-              </div>
             </div>
           </div>
         </div>
 
-        <!-- Step 3: Enter Credentials & Verify -->
+        <!-- Step 3: Enter/Edit Credentials -->
         <div class="step-card" style="margin-bottom:0.85rem;" id="credsCard">
           <div style="display:flex;align-items:flex-start;gap:0.75rem;">
             <div class="step-indicator" style="width:1.75rem;height:1.75rem;font-size:0.65rem;background:var(--accent);color:#fff;flex-shrink:0;">3</div>
             <div style="flex:1;">
-              <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.6rem;">Enter Your Bot Credentials</h3>
+              <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.6rem;">
+                {% if has_creds %}Edit Bot Credentials{% else %}Enter Your Bot Credentials{% endif %}
+              </h3>
+              <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:0.6rem;">
+                {% if has_creds %}
+                  Your current credentials are saved. Update them below if needed.
+                {% else %}
+                  From your Discord Application: <strong>OAuth2 → General</strong> (Client ID + Secret) and <strong>Bot → Token</strong>.
+                {% endif %}
+              </p>
 
               <div style="display:flex;flex-direction:column;gap:0.65rem;">
                 <div>
                   <label class="label" for="client_id">Client ID</label>
-                  <input type="text" id="client_id" class="input-field" placeholder="Paste your Client ID here">
+                  <input type="text" id="client_id" class="input-field" placeholder="Paste your Client ID here" value="{{ creds.client_id or '' }}">
                 </div>
                 <div>
                   <label class="label" for="client_secret">Client Secret</label>
-                  <input type="password" id="client_secret" class="input-field" placeholder="Paste your Client Secret here">
+                  <input type="password" id="client_secret" class="input-field" placeholder="Paste your Client Secret here" value="{{ creds.client_secret or '' }}">
                 </div>
                 <div>
                   <label class="label" for="bot_token">Bot Token</label>
-                  <input type="password" id="bot_token" class="input-field" placeholder="Paste your Bot Token here">
+                  <input type="password" id="bot_token" class="input-field" placeholder="Paste your Bot Token here" value="{{ creds.bot_token or '' }}">
                 </div>
 
                 <div id="verifyStatus" style="display:none;font-size:0.82rem;padding:0.5rem 0.75rem;border-radius:var(--radius-2xs);"></div>
 
-                <button id="verifyBtn" onclick="verifyCredentials()" class="btn btn-primary btn-full" style="padding:0.7rem;">
-                  <i class="fa-regular fa-shield-check" style="margin-right:0.3rem;"></i> Verify & Save
-                </button>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                  <button id="verifyBtn" onclick="verifyCredentials()" class="btn btn-primary" style="flex:1;padding:0.7rem;">
+                    <i class="fa-regular fa-shield-check" style="margin-right:0.3rem;"></i> Verify & Save
+                  </button>
+                  {% if has_creds %}
+                  <button onclick="saveCredentialsDirect()" class="btn btn-secondary" style="padding:0.7rem 1rem;" title="Save credentials without going through OAuth">
+                    <i class="fa-solid fa-floppy-disk"></i> Save
+                  </button>
+                  {% endif %}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Step 4: Authorize -->
+        <!-- Step 4: Authorize (shown after verify) -->
         <div class="step-card" id="authorizeCard" style="display:none;">
           <div style="display:flex;align-items:flex-start;gap:0.75rem;">
             <div class="step-indicator" style="width:1.75rem;height:1.75rem;font-size:0.65rem;background:var(--green);color:#fff;flex-shrink:0;"><i class="fa-solid fa-check" style="font-size:0.6rem;"></i></div>
             <div style="flex:1;">
               <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.3rem;color:var(--green);">Credentials Verified!</h3>
-              <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:0.75rem;">
-                Now authorize your bot to use Duolingo Widget. You'll be redirected to Discord to authorize.
+              <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:0.6rem;">
+                Now authorize your bot to use Duolingo Widget.
               </p>
+              <div style="background:var(--accent-subtle);border:1px solid var(--accent-glow);border-radius:var(--radius-2xs);padding:0.6rem 0.85rem;margin-bottom:0.75rem;">
+                <p style="font-size:0.75rem;color:var(--text-secondary);line-height:1.5;">
+                  <i class="fa-regular fa-clock" style="margin-right:0.3rem;color:var(--accent);"></i>
+                  <strong>Note:</strong> If the OAuth callback URL session expires, just re-enter your creds and click "Authorize Bot" again.
+                  Your unique callback URL stays the same forever.
+                </p>
+              </div>
               <a href="{{ url_for('authorize_bot') }}" class="btn btn-primary btn-full" style="padding:0.7rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;">
                 <i class="fa-brands fa-discord" style="font-size:1.1rem;"></i>
                 Authorize Bot
               </a>
               <button onclick="resetCredentials()" class="btn btn-danger btn-full" style="margin-top:0.5rem;padding:0.5rem;font-size:0.78rem;">
-                <i class="fa-regular fa-rotate-right"></i> Use different credentials
+                <i class="fa-solid fa-rotate-right"></i> Use different credentials
               </button>
             </div>
           </div>
         </div>
 
+        <!-- Already configured card -->
+        {% if has_creds %}
+        <div class="step-card" style="margin-top:0.85rem;border-color:var(--green-border);background:var(--green-bg);">
+          <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+            <div class="step-indicator" style="width:1.75rem;height:1.75rem;font-size:0.65rem;background:var(--green);color:#fff;flex-shrink:0;"><i class="fa-solid fa-check"></i></div>
+            <div style="flex:1;">
+              <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:0.3rem;color:var(--green);">Bot Already Configured</h3>
+              <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:0.6rem;">
+                Your bot is ready to go. Head to the dashboard to update your widget stats.
+              </p>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="padding:0.6rem 1.2rem;text-decoration:none;">
+                  <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </a>
+                <form action="{{ url_for('reset_bot') }}" method="POST" style="display:inline;" onsubmit="return confirm('Reset bot configuration? You\\'ll need to set it up again.');">
+                  <button type="submit" class="btn btn-danger" style="padding:0.6rem 1rem;font-size:0.82rem;">
+                    <i class="fa-solid fa-trash-can"></i> Remove Bot
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
       </div>
     </div>
 
-    <!-- Footer -->
     <div style="text-align:center;margin-top:1.25rem;">
       <p style="color:var(--text-secondary);font-size:0.75rem;">
         <i class="fa-regular fa-copyright"></i> 2026 <a href="https://github.com/IntellsGamer/" style="color:var(--accent);text-decoration:none;">IntellsGamer</a>. All rights reserved.
@@ -762,7 +482,6 @@ findByProps("getAll").getAll().find(e=>e.getName() === "ApexExperimentStore").cr
   </div>
 
   <script>
-    // ─── Theme ───────────────────────────────────────────────────────────────
     (function() {
       const html = document.documentElement;
       const toggle = document.getElementById('themeToggle');
@@ -777,31 +496,20 @@ findByProps("getAll").getAll().find(e=>e.getName() === "ApexExperimentStore").cr
       });
     })();
 
-    // ─── Widget Guide Toggle ────────────────────────────────────────────────
-    function toggleGuide() {
-      const guide = document.getElementById('widgetGuide');
-      guide.classList.toggle('show');
-    }
+    function toggleGuide() { document.getElementById('widgetGuide').classList.toggle('show'); }
 
-    // ─── Copy Callback URL ─────────────────────────────────────────────────
     function copyCallbackUrl() {
       const url = document.getElementById('callbackUrlDisplay').textContent.trim();
       navigator.clipboard.writeText(url).then(() => {
         const btn = document.querySelector('[onclick="copyCallbackUrl()"]');
-        const orig = btn.textContent;
         btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = orig; }, 2000);
+        setTimeout(() => { btn.textContent = 'Copy URL'; }, 2000);
       }).catch(() => {
-        const textarea = document.createElement('textarea');
-        textarea.value = url;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
+        const t = document.createElement('textarea');
+        t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
       });
     }
 
-    // ─── Copy Experiment Code ──────────────────────────────────────────────
     function copyExperimentCode() {
       const code = document.getElementById('experimentCode').textContent;
       navigator.clipboard.writeText(code).then(() => {
@@ -809,59 +517,29 @@ findByProps("getAll").getAll().find(e=>e.getName() === "ApexExperimentStore").cr
         btn.textContent = 'Copied!';
         setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
       }).catch(() => {
-        const textarea = document.createElement('textarea');
-        textarea.value = code;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
+        const t = document.createElement('textarea');
+        t.value = code; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
         const btn = document.querySelector('.cmd-block .copy-btn');
         btn.textContent = 'Copied!';
         setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
       });
     }
 
-    // ─── Copy DevTools Code ─────────────────────────────────────────────────
-    function copyDevToolsCode() {
-      const code = document.getElementById('devtoolsCode').textContent;
-      navigator.clipboard.writeText(code).then(() => {
-        const btn = document.querySelector('.cmd-block .copy-btn');
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
-      }).catch(() => {
-        // fallback
-        const textarea = document.createElement('textarea');
-        textarea.value = code;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        const btn = document.querySelector('.cmd-block .copy-btn');
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
-      });
-    }
-
-    // ─── Verify Credentials ─────────────────────────────────────────────────
     let isVerifying = false;
 
     async function verifyCredentials() {
       if (isVerifying) return;
-
       const clientId = document.getElementById('client_id').value.trim();
       const clientSecret = document.getElementById('client_secret').value.trim();
       const botToken = document.getElementById('bot_token').value.trim();
-
       if (!clientId || !clientSecret || !botToken) {
-        showStatus('All three fields are required.', 'error');
-        return;
+        showStatus('All three fields are required.', 'error'); return;
       }
 
       isVerifying = true;
       const btn = document.getElementById('verifyBtn');
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner"></span> Verifying...';
-
       showStatus('Verifying credentials with Discord...', 'info');
 
       try {
@@ -870,21 +548,14 @@ findByProps("getAll").getAll().find(e=>e.getName() === "ApexExperimentStore").cr
           headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
           body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, bot_token: botToken })
         });
-
         const data = await res.json();
-
         if (data.valid) {
-          showStatus(data.message || 'Credentials verified!', 'success');
-          // Show authorize step
+          showStatus(data.message, 'success');
           document.getElementById('authorizeCard').style.display = 'block';
-          document.getElementById('verifystatus').scrollIntoView({ behavior: 'smooth' });
-          // Update step indicators
           document.getElementById('step3Dot').className = 'step-indicator active';
           document.getElementById('step3Dot').textContent = '3';
-          document.getElementById('step4Dot').className = 'step-indicator pending';
-          document.getElementById('step4Dot').textContent = '4';
         } else {
-          showStatus(data.message || 'Invalid credentials. Check your entries.', 'error');
+          showStatus(data.message || 'Invalid credentials.', 'error');
         }
       } catch (e) {
         showStatus('Network error. Please try again.', 'error');
@@ -892,6 +563,40 @@ findByProps("getAll").getAll().find(e=>e.getName() === "ApexExperimentStore").cr
         isVerifying = false;
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-regular fa-shield-check" style="margin-right:0.3rem;"></i> Verify & Save';
+      }
+    }
+
+    async function saveCredentialsDirect() {
+      const clientId = document.getElementById('client_id').value.trim();
+      const clientSecret = document.getElementById('client_secret').value.trim();
+      const botToken = document.getElementById('bot_token').value.trim();
+      if (!clientId || !clientSecret || !botToken) {
+        showStatus('All three fields are required.', 'error'); return;
+      }
+
+      const btn = document.querySelector('[onclick="saveCredentialsDirect()"]');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+      showStatus('Saving credentials...', 'info');
+
+      try {
+        const res = await fetch('/api/save-bot-creds', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, bot_token: botToken })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('Credentials saved! Redirecting...', 'success');
+          setTimeout(() => { window.location.href = '/dashboard'; }, 1000);
+        } else {
+          showStatus(data.message || 'Failed to save credentials.', 'error');
+        }
+      } catch (e) {
+        showStatus('Network error.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save';
       }
     }
 
@@ -905,32 +610,11 @@ findByProps("getAll").getAll().find(e=>e.getName() === "ApexExperimentStore").cr
     }
 
     function resetCredentials() {
-      // Just hide authorize card so user can retry
       document.getElementById('authorizeCard').style.display = 'none';
       document.getElementById('verifyStatus').style.display = 'none';
       document.getElementById('step3Dot').className = 'step-indicator pending';
       document.getElementById('step3Dot').textContent = '3';
     }
-
-    // ─── Check if already configured ────────────────────────────────────────
-    (function checkExisting() {
-      fetch('/api/bot-status')
-        .then(r => r.json())
-        .then(data => {
-          if (data.configured) {
-            // Bot is already configured - show authorize and success
-            document.getElementById('authorizeCard').style.display = 'block';
-            document.getElementById('step2Dot').className = 'step-indicator done';
-            document.getElementById('step2Dot').innerHTML = '<i class="fa-solid fa-check" style="font-size:0.65rem;"></i>';
-            document.getElementById('step3Dot').className = 'step-indicator done';
-            document.getElementById('step3Dot').innerHTML = '<i class="fa-solid fa-check" style="font-size:0.65rem;"></i>';
-            document.getElementById('step4Dot').className = 'step-indicator active';
-            document.getElementById('step4Dot').textContent = '4';
-            showStatus('Your bot is already configured! You can proceed to the dashboard.', 'success');
-          }
-        })
-        .catch(() => {});
-    })();
   </script>
 </body>
 </html>

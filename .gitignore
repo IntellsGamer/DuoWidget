@@ -169,3 +169,4 @@ test-iframe.html
 *.zip
 
 data/*
+flask.log

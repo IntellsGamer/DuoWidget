@@ -96,35 +96,21 @@ def delete_bot_creds(discord_user_id):
 
 
 # Callback hash → discord_user_id mapping (persistent, disk-based)
-# This maps a unique hash to a Discord user ID, so each user has their OWN
-# callback URL like /callback/user_<hash> that only responds to their OAuth.
-# The hash is generated once and stored forever on disk.
 def get_or_create_callback_hash(discord_user_id):
-    """
-    Each user gets ONE permanent callback hash.
-    Generated on first setup, stored in callback_map.json forever.
-    The callback URL /callback/user_<hash> will only accept OAuth for THIS user.
-    """
     cb_map = load_json(CALLBACK_MAP_FILE, {})
-
-    # Check if this user already has a hash
     for cb_hash, uid in cb_map.items():
         if uid == discord_user_id:
             return cb_hash
-
-    # Generate a new hash
     cb_hash = secrets.token_hex(16)
     cb_map[cb_hash] = discord_user_id
     save_json(CALLBACK_MAP_FILE, cb_map)
     return cb_hash
 
 def get_user_id_from_callback_hash(cb_hash):
-    """Look up which user owns this callback hash."""
     cb_map = load_json(CALLBACK_MAP_FILE, {})
     return cb_map.get(cb_hash)
 
 def get_callback_url_for_user(discord_user_id):
-    """Get the unique callback URL for a user."""
     cb_hash = get_or_create_callback_hash(discord_user_id)
     return f"{BASE_URL}/callback/user_{cb_hash}"
 
@@ -194,19 +180,21 @@ def verify_turnstile(token):
 
 
 def push_to_discord(discord_user_id, payload_data, override_bot_token=None, override_client_id=None):
-    """Push widget data to Discord using the user's own bot if available, falling back to central bot."""
-    uname = payload_data.get("username", "")
+    uname = payload_data.get("duousername", "")
     if uname and not uname.startswith("@"):
         uname = "@" + uname
     payload = {
         "username": uname,
         "data": {
             "dynamic": [
+                {"type": 1, "name": "duousername", "value": payload_data.get("duousername", "")},
                 {"type": 1, "name": "best_combo", "value": payload_data.get("best_combo", "0")},
                 {"type": 1, "name": "xp_count", "value": payload_data.get("xp_count", "0")},
                 {"type": 1, "name": "friends_count", "value": payload_data.get("friends_count", "0")},
                 {"type": 1, "name": "since_when_account", "value": payload_data.get("since_when_account", "")},
                 {"type": 1, "name": "win_streak", "value": payload_data.get("win_streak", "0")},
+                {"type": 1, "name": "var1", "value": payload_data.get("var1", ".idebugger")},
+                {"type": 1, "name": "var2", "value": payload_data.get("var2", "Made by")},
             ]
         },
     }
@@ -228,7 +216,6 @@ def push_to_discord(discord_user_id, payload_data, override_bot_token=None, over
 
 
 def verify_bot_credentials(bot_token, client_id):
-    """Verify that a bot token + client_id are valid and paired correctly."""
     try:
         r = requests.get(f"{DISCORD_API}/users/@me", headers={
             "Authorization": f"Bot {bot_token}",
@@ -259,7 +246,6 @@ def verify_bot_credentials(bot_token, client_id):
 
 
 def get_user_bot_creds(discord_user_id):
-    """Get bot credentials — returns (client_id, bot_token) or (CLIENT_ID, BOT_TOKEN) as fallback."""
     creds = load_bot_creds(discord_user_id)
     if creds and creds.get("bot_token") and creds.get("client_id"):
         return creds["client_id"], creds["bot_token"]
@@ -304,23 +290,26 @@ def index():
         f"?client_id={CLIENT_ID}"
         f"&response_type=code"
         f"&redirect_uri={REDIRECT_URI}"
-        f"&scope=openid+sdk.social_layer"
+        f"&scope=identify"
     )
     return render_template("index.html", user=user, oauth_url=oauth_url)
 
 
 @app.route("/setup")
 def setup():
-    """BYOB setup page."""
+    """BYOB setup page — shows existing creds if saved, or fresh form."""
     user = session.get("user")
     if not user:
         flash("Please connect with Discord first.", "error")
         return redirect(url_for("index"))
 
-    # Generate the user's unique callback URL so they can add it to their app
     callback_url = get_callback_url_for_user(user["id"])
+    existing_creds = load_bot_creds(user["id"])
 
-    return render_template("setup.html", user=user, callback_url=callback_url)
+    return render_template("setup.html",
+        user=user,
+        callback_url=callback_url,
+        existing_creds=existing_creds)
 
 
 @app.route("/api/verify-bot", methods=["POST"])
@@ -341,7 +330,6 @@ def api_verify_bot():
 
     valid, msg = verify_bot_credentials(bot_token, client_id)
     if valid:
-        # Store in session temporarily until OAuth callback completes
         session["pending_bot_creds"] = {
             "bot_token": bot_token,
             "client_id": client_id,
@@ -353,13 +341,50 @@ def api_verify_bot():
     return {"valid": valid, "message": msg}
 
 
+@app.route("/api/save-bot-creds", methods=["POST"])
+@rate_limit("save_bot")
+def api_save_bot_creds():
+    """
+    Directly save/update bot credentials WITHOUT going through OAuth.
+    This is used when the user wants to edit their saved creds.
+    The creds are saved immediately — no OAuth re-authorization needed.
+    """
+    user = session.get("user")
+    if not user:
+        return {"error": "Not authenticated"}, 401
+
+    data = request.get_json(silent=True) or request.form
+    bot_token = (data.get("bot_token") or "").strip()
+    client_id = (data.get("client_id") or "").strip()
+    client_secret = (data.get("client_secret") or "").strip()
+
+    if not bot_token or not client_id or not client_secret:
+        return {"success": False, "message": "All fields are required."}, 400
+
+    # Verify the credentials are valid before saving
+    valid, msg = verify_bot_credentials(bot_token, client_id)
+    if not valid:
+        return {"success": False, "message": msg}, 400
+
+    # Save directly to disk
+    save_bot_creds(user["id"], {
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "bot_token": bot_token,
+    })
+
+    session["user"]["bot_configured"] = True
+    session.modified = True
+
+    record_rate_limit("save_bot")
+    return {"success": True, "message": "Bot credentials saved successfully!"}
+
+
 @app.route("/authorize-bot")
 def authorize_bot():
     """
     Redirect user to Discord OAuth using THEIR bot.
     Uses the user's unique callback URL (/callback/user_<hash>) as redirect_uri.
-    This way, Discord will redirect back to THEIR callback, and we know exactly
-    which user + which bot it belongs to — without needing state parameter.
     """
     user = session.get("user")
     if not user:
@@ -371,11 +396,8 @@ def authorize_bot():
         flash("Please verify your bot credentials first.", "error")
         return redirect(url_for("setup"))
 
-    # Get the user's unique, persistent callback URL
     callback_url = get_callback_url_for_user(user["id"])
 
-    # Save the pending bot creds associated with this user, keyed by their callback hash
-    # so the callback handler can retrieve them without state param
     cb_hash = callback_url.rsplit("user_", 1)[1]
     pending_data = load_json(os.path.join(DATA_DIR, "pending_bots.json"), {})
     pending_data[cb_hash] = {
@@ -401,16 +423,7 @@ def callback_unique(cb_hash):
     """
     UNIQUE per-user callback.
     Each user has their own URL: /callback/user_<hash>
-    
-    This URL is generated ONCE per user and stored forever in callback_map.json.
-    When Discord redirects here after OAuth, we:
-    1. Look up which user owns this hash
-    2. Retrieve their pending bot credentials
-    3. Exchange the code using THEIR bot's client_id/client_secret
-    4. Verify the returned user matches the owner
-    5. Save their bot credentials permanently on disk
-    
-    If the wrong user tries to use this callback, it's rejected.
+    If the pending session expired, asks user to re-authorize.
     """
     code = request.args.get("code")
 
@@ -418,7 +431,6 @@ def callback_unique(cb_hash):
         flash("Authorization failed: no code received.", "error")
         return redirect(url_for("index"))
 
-    # Which user owns this callback URL?
     owner_user_id = get_user_id_from_callback_hash(cb_hash)
     if not owner_user_id:
         flash("Invalid callback URL.", "error")
@@ -430,25 +442,24 @@ def callback_unique(cb_hash):
     save_json(os.path.join(DATA_DIR, "pending_bots.json"), pending_data)
 
     if not bot_config:
-        # If no pending data (e.g. they already completed setup before),
-        # try using already-saved credentials
+        # Pending session expired — check if they already have saved creds
         existing = load_bot_creds(owner_user_id)
         if existing:
             flash("Your bot was already configured. You can use the dashboard.", "success")
-            # Set session for this user if not already set
-            user_info_resp = requests.get(
-                f"{DISCORD_API}/users/@me",
-                headers={"Authorization": f"Bot {existing['bot_token']}"},
-            )
-            if user_info_resp.ok:
-                bot_user = user_info_resp.json()
-                # Check if they already have a session, if not redirect to login
-                if not session.get("user"):
-                    return redirect(url_for("index"))
+            if session.get("user"):
                 session["user"]["bot_configured"] = True
                 session.modified = True
                 return redirect(url_for("dashboard"))
-        flash("No pending bot setup found. Please go through the setup again.", "error")
+            return redirect(url_for("index"))
+
+        # No pending data AND no saved creds — the OAuth session expired
+        # Ask them to re-authorize by going through setup again
+        flash(
+            "Your authorization session expired. Please re-enter your bot credentials "
+            "and click 'Authorize Bot' again. The callback URL is still the same — "
+            "you don't need to change anything in your Discord app.",
+            "error"
+        )
         return redirect(url_for("setup"))
 
     # Exchange the authorization code using the USER's bot credentials
@@ -495,7 +506,6 @@ def callback_unique(cb_hash):
         "bot_token": bot_config["bot_token"],
     })
 
-    # Clear pending session data
     session.pop("pending_bot_creds", None)
     if session.get("user"):
         session["user"]["bot_configured"] = True
@@ -509,8 +519,7 @@ def callback_unique(cb_hash):
 def callback_fallback():
     """
     Fallback login callback — used by the CENTRAL app for authentication only.
-    New users start here: they log in with the central app, get their Discord ID,
-    then set up BYOB with their unique callback URL.
+    After login, if user has no bot configured, redirect to /setup automatically.
     """
     code = request.args.get("code")
     if not code:
@@ -523,7 +532,7 @@ def callback_fallback():
         "grant_type": "authorization_code",
         "code": code,
         "redirect_uri": REDIRECT_URI,
-        "scope": "openid sdk.social_layer",
+        "scope": "identify",
     }
     headers = {"Content-Type": "application/x-www-form-urlencoded"}
     r = requests.post(f"{DISCORD_API}/oauth2/token", data=data, headers=headers)
@@ -552,9 +561,12 @@ def callback_fallback():
     if existing_creds:
         session["user"]["bot_configured"] = True
         session.modified = True
+        flash("Connected to Discord!", "success")
+        return redirect(url_for("dashboard"))
 
-    flash("Connected to Discord!", "success")
-    return redirect(url_for("dashboard"))
+    # No bot configured — redirect to setup automatically
+    flash("Welcome! Please set up your own bot to use the widget.", "info")
+    return redirect(url_for("setup"))
 
 
 @app.route("/api/duolingo/<username>")
@@ -577,7 +589,7 @@ def dashboard():
     user_data = subs.get(user["id"], {})
     if isinstance(user_data, str):
         user_data = {"username": user_data}
-    subscription_username = user_data.get("username", "")
+    subtitle = user_data.get("duousername", "")
     stats = {
         "win_streak": user_data.get("win_streak", ""),
         "xp_count": user_data.get("xp_count", ""),
@@ -614,7 +626,6 @@ def update():
 
     discord_user_id = user["id"]
 
-    # Require bot to be configured before allowing widget updates
     bot_creds = load_bot_creds(discord_user_id)
     if not bot_creds:
         is_xhr = request.headers.get("X-Requested-With") == "XMLHttpRequest"
@@ -676,12 +687,14 @@ def update():
 
     display_name = user.get("global_name") or user.get("username", "")
     payload_data = {
-        "username": duo_username or display_name,
+        "duousername": duo_username or display_name,
         "win_streak": win_streak,
         "xp_count": xp_count,
         "friends_count": friends_count,
         "best_combo": best_combo,
         "since_when_account": since_when,
+        "var1": ".idebugger",
+        "var2": "Made by",
     }
 
     ok, text = push_to_discord(
@@ -691,7 +704,7 @@ def update():
     )
 
     entry = {
-        "username": duo_username,
+        "duousername": duo_username,
         "win_streak": win_streak,
         "xp_count": xp_count,
         "friends_count": friends_count,
