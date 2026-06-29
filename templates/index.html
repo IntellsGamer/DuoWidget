@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duolingo Widget for Discord</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+    * { scrollbar-width: thin; scrollbar-color: var(--border) var(--bg); }
+
+    :root {
+      --bg: #07070d;
+      --surface: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.07);
+      --text: rgba(255,255,255,0.92);
+      --text-secondary: rgba(255,255,255,0.6);
+      --text-muted: rgba(255,255,255,0.45);
+      --text-faint: rgba(255,255,255,0.22);
+      --accent: #5865F2;
+      --accent-hover: #5B6BF5;
+      --accent-glow: rgba(88,101,242,0.3);
+      --accent-subtle: rgba(88,101,242,0.08);
+      --green: #22c55e;
+      --green-bg: rgba(34,197,94,0.08);
+      --green-border: rgba(34,197,94,0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239,68,68,0.08);
+      --radius: 24px;
+      --radius-sm: 14px;
+      --radius-xs: 12px;
+      --font: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #e8ecf0;
+      --surface: rgba(255,255,255,0.7);
+      --border: rgba(0,0,0,0.08);
+      --text: #0f1118;
+      --text-secondary: #3a3f4b;
+      --text-muted: #5a6070;
+      --text-faint: #8a90a0;
+      --accent: #4a56d6;
+      --accent-hover: #3d48c0;
+      --accent-glow: rgba(74,86,214,0.2);
+      --accent-subtle: rgba(74,86,214,0.08);
+      --green: #16a34a;
+      --green-bg: rgba(22,163,74,0.08);
+      --green-border: rgba(22,163,74,0.15);
+      --red: #dc2626;
+      --red-bg: rgba(220,38,38,0.08);
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .hero-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 25% 40%, rgba(88,101,242,0.12) 0%, transparent 50%),
+        radial-gradient(circle at 75% 60%, rgba(0,255,136,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 50% 10%, rgba(88,101,242,0.04) 0%, transparent 40%);
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    [data-theme="light"] .hero-bg {
+      background:
+        radial-gradient(circle at 25% 40%, rgba(74,86,214,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 75% 60%, rgba(0,180,100,0.04) 0%, transparent 50%),
+        radial-gradient(circle at 50% 10%, rgba(74,86,214,0.04) 0%, transparent 40%);
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(255,255,255,0.025) 1px, transparent 0);
+      background-size: 24px 24px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    [data-theme="light"] .grid-bg {
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(0,0,0,0.04) 1px, transparent 0);
+    }
+
+    .glass {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border-radius: var(--radius);
+      box-shadow:
+        0 0 0 1px var(--border),
+        0 24px 80px rgba(0,0,0,0.3);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      padding: 1px;
+      background: linear-gradient(135deg, var(--accent-glow), transparent 40%, transparent 60%, rgba(0,255,136,0.04));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--text) 25%, var(--text-secondary));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-discord {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.9rem 1.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      border: none;
+      border-radius: var(--radius-xs);
+      color: #fff;
+      font-family: var(--font);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.05),
+        0 8px 32px var(--accent-glow);
+    }
+
+    .btn-discord::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 35%, rgba(255,255,255,0.07) 50%, transparent 65%);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateX(-100%) skewX(-15deg);
+    }
+
+    .btn-discord:hover::before { transform: translateX(100%) skewX(-15deg); }
+
+    .btn-discord:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.08),
+        0 12px 48px var(--accent-glow);
+    }
+
+    .btn-discord:active { transform: translateY(0) scale(0.99); }
+
+    .btn-discord svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: slideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .step:nth-child(1) { animation-delay: 0.05s; }
+    .step:nth-child(2) { animation-delay: 0.15s; }
+    .step:nth-child(3) { animation-delay: 0.25s; }
+
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-dot {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 50%;
+      background: var(--accent-subtle);
+      border: 1px solid var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      animation: fadeScale 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .user-card img {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+    }
+
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-xs);
+      font-size: 0.85rem;
+      animation: slideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .alert.alert-error {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      color: var(--red);
+    }
+    .alert.alert-success {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(60px);
+      opacity: 0.35;
+      z-index: 0;
+    }
+    .glow-orb-1 { width: 120px; height: 120px; top: -40px; right: -30px; background: color-mix(in srgb, var(--accent) 20%, transparent); animation: orbFloat 12s ease-in-out infinite alternate; }
+    .glow-orb-2 { width: 80px; height: 80px; bottom: -30px; left: -20px; background: color-mix(in srgb, var(--green) 10%, transparent); animation: orbFloat 16s ease-in-out infinite alternate-reverse; }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(20px, -15px) scale(1.2); }
+    }
+
+    .theme-btn {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      backdrop-filter: blur(20px);
+    }
+    .theme-btn:hover {
+      background: color-mix(in srgb, var(--surface) 80%, var(--accent));
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="hero-bg"></div>
+  <div class="grid-bg"></div>
+
+  <button id="themeToggle" class="theme-btn"><i class="fa-regular fa-sun"></i> Light</button>
+
+  <div class="glass" style="width:100%;max-width:400px;padding:2.75rem 2rem 2rem;overflow:hidden;">
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+
+    <div style="text-align:center;margin-bottom:2rem;position:relative;z-index:1;">
+      <div style="margin-bottom:0.85rem;display:flex;justify-content:center;">
+        <img src="{{ url_for('static', filename='duolingo-icon.svg') }}" alt="Duolingo" style="width:3rem;height:3rem;border-radius:8px;filter:drop-shadow(0 2px 16px var(--accent-glow));">
+      </div>
+      <h1 class="gradient-text" style="font-size:1.65rem;font-weight:700;margin-bottom:0.3rem;letter-spacing:-0.02em;">
+        Duolingo Widget
+      </h1>
+      <p style="color:var(--text-secondary);font-size:0.85rem;font-weight:400;">
+        Show off your Duolingo stats on Discord
+      </p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:0.7rem;margin-bottom:1.25rem;position:relative;z-index:1;">
+      <div class="step">
+        <div class="step-dot">1</div>
+        <span style="color:var(--text-muted);font-size:0.9rem;">Connect your Discord account</span>
+      </div>
+      <div class="step">
+        <div class="step-dot">2</div>
+        <span style="color:var(--text-muted);font-size:0.9rem;">Enter your Duolingo username</span>
+      </div>
+      <div class="step">
+        <div class="step-dot">3</div>
+        <span style="color:var(--text-muted);font-size:0.9rem;">Widget auto-updates every 10 min</span>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert {% if category == 'success' %}alert-success{% endif %}" style="margin-bottom:1.25rem;">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if user %}
+    <div class="user-card">
+      <img src="https://cdn.discordapp.com/avatars/{{ user.id }}/{{ user.avatar }}.png" alt="" onerror="this.style.display='none'">
+      <div style="flex:1;min-width:0;">
+        <p style="font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ user.global_name or user.username }}</p>
+        <p style="color:var(--text-muted);font-size:0.7rem;font-family:var(--font-mono);">Connected</p>
+      </div>
+      <a href="{{ url_for('dashboard') }}" style="
+        padding:0.45rem 1rem;
+        background:var(--surface);
+        border:1px solid var(--border);
+        border-radius:10px;
+        color:var(--text);
+        font-size:0.85rem;
+        font-weight:500;
+        text-decoration:none;
+        transition:all 0.2s;
+      " onmouseover="this.style.background='var(--accent-subtle)';this.style.borderColor='var(--accent-glow)'" onmouseout="this.style.background='var(--surface)';this.style.borderColor='var(--border)'">Dashboard</a>
+    </div>
+    {% else %}
+    <a href="{{ oauth_url }}" class="btn-discord">
+      <i class="fab fa-discord" style="font-size:1.25rem;"></i>
+      Connect with Discord
+    </a>
+    {% endif %}
+
+    <p style="margin-top:1rem;text-align:center;color:var(--text-secondary);font-size:0.75rem;line-height:1.5;position:relative;z-index:1;max-width:340px;margin-left:auto;margin-right:auto;background:var(--surface);padding:0.65rem 0.85rem;border-radius:var(--radius-xs);border:1px solid var(--border);">
+      <i class="fa-solid fa-shield-halved" style="margin-right:0.3rem;"></i> Discord's consent screen lists "Send and receive messages" as part of the Social SDK — this app <strong>never</strong> reads or sends your messages. Only your Duolingo widget is updated.
+    </p>
+
+    <p style="text-align:center;color:var(--text-secondary);font-size:0.75rem;position:relative;z-index:1;margin-top:0.75rem;">
+      <i class="fa-regular fa-copyright"></i> 2026 <a href="https://github.com/IntellsGamer/" style="color:var(--accent);text-decoration:none;text-shadow:0 0 6px rgba(255,255,255,0.08);">IntellsGamer</a>. All rights reserved.
+    </p>
+  </div>
+
+  <script>
+    (function() {
+      const html = document.documentElement;
+      const toggle = document.getElementById('themeToggle');
+      const saved = localStorage.getItem('theme') || 'dark';
+      html.setAttribute('data-theme', saved);
+      toggle.innerHTML = saved === 'dark' ? '<i class="fa-regular fa-sun"></i> Light' : '<i class="fa-regular fa-moon"></i> Dark';
+      toggle.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.innerHTML = next === 'dark' ? '<i class="fa-regular fa-sun"></i> Light' : '<i class="fa-regular fa-moon"></i> Dark';
+      });
+    })();
+  </script>
+</body>
+</html>

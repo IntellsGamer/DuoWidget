@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Duolingo Widget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+    * { scrollbar-width: thin; scrollbar-color: var(--border) var(--bg); }
+
+    :root {
+      --bg: #07070d;
+      --bg-alt: #0c0c14;
+      --surface: rgba(255,255,255,0.03);
+      --surface-alt: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.07);
+      --border-light: rgba(255,255,255,0.04);
+      --text: rgba(255,255,255,0.92);
+      --text-secondary: rgba(255,255,255,0.6);
+      --text-muted: rgba(255,255,255,0.45);
+      --text-faint: rgba(255,255,255,0.22);
+      --accent: #5865F2;
+      --accent-hover: #5B6BF5;
+      --accent-glow: rgba(88,101,242,0.25);
+      --accent-subtle: rgba(88,101,242,0.08);
+      --green: #22c55e;
+      --green-bg: rgba(34,197,94,0.08);
+      --green-border: rgba(34,197,94,0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239,68,68,0.08);
+      --radius: 24px;
+      --radius-sm: 16px;
+      --radius-xs: 12px;
+      --radius-2xs: 8px;
+      --font: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --theme-toggle-icon: '\e518';
+    }
+
+    [data-theme="light"] {
+      --bg: #e8ecf0;
+      --bg-alt: #dce0e6;
+      --surface: rgba(255,255,255,0.6);
+      --surface-alt: rgba(255,255,255,0.7);
+      --border: rgba(0,0,0,0.08);
+      --border-light: rgba(0,0,0,0.04);
+      --text: #0f1118;
+      --text-secondary: #3a3f4b;
+      --text-muted: #5a6070;
+      --text-faint: #8a90a0;
+      --accent: #4a56d6;
+      --accent-hover: #3d48c0;
+      --accent-glow: rgba(74,86,214,0.2);
+      --accent-subtle: rgba(74,86,214,0.08);
+      --green: #16a34a;
+      --green-bg: rgba(22,163,74,0.08);
+      --green-border: rgba(22,163,74,0.15);
+      --red: #dc2626;
+      --red-bg: rgba(220,38,38,0.08);
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .hero-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(88,101,242,0.12) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(0,255,136,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(88,101,242,0.04) 0%, transparent 40%);
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    [data-theme="light"] .hero-bg {
+      background:
+        radial-gradient(circle at 20% 30%, rgba(74,86,214,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(0,180,100,0.04) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(74,86,214,0.04) 0%, transparent 40%);
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(255,255,255,0.025) 1px, transparent 0);
+      background-size: 24px 24px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    [data-theme="light"] .grid-bg {
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(0,0,0,0.04) 1px, transparent 0);
+    }
+
+    .glass {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border-radius: var(--radius);
+      box-shadow:
+        0 0 0 1px var(--border),
+        0 24px 80px rgba(0,0,0,0.3);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      padding: 1px;
+      background: linear-gradient(135deg, var(--accent-glow), transparent 40%, transparent 60%, rgba(0,255,136,0.04));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .glass-sm {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: background 0.3s;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--text) 25%, var(--text-secondary));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      background: color-mix(in srgb, var(--surface) 60%, transparent);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xs);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .input-field::placeholder { color: var(--text-faint); }
+    .input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
+    .input-field:read-only { color: var(--text-muted); cursor: not-allowed; }
+
+    .label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.01em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      font-weight: 600;
+      padding: 0.15rem 0.4rem;
+      border-radius: 999px;
+      background: var(--accent-subtle);
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .btn {
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: var(--radius-2xs);
+      font-family: var(--font);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 8px 32px var(--accent-glow);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 12px 48px var(--accent-glow); }
+    .btn-primary:active { transform: translateY(0) scale(0.99); }
+    .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+    .btn-full { width: 100%; }
+
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0; }
+      40% { opacity: 1; }
+    }
+    .dots span {
+      display: inline-block;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      margin: 0 2px;
+      animation: dotPulse 1.4s infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-xs);
+      font-size: 0.85rem;
+      animation: slideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      color: var(--red);
+    }
+    .alert.alert-success {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid rgba(255,255,255,0.12);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(34,197,94,0.25);
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-xs);
+      color: #4ade80;
+      font-family: var(--font);
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+      pointer-events: none;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .sub-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--green);
+    }
+    .sub-pill::before {
+      content: '';
+      width: 0.3rem;
+      height: 0.3rem;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green-border);
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(60px);
+      opacity: 0.35;
+      z-index: 0;
+    }
+    .glow-orb-1 { width: 140px; height: 140px; top: -50px; right: -40px; background: color-mix(in srgb, var(--accent) 20%, transparent); animation: orbFloat 14s ease-in-out infinite alternate; }
+    .glow-orb-2 { width: 100px; height: 100px; bottom: -30px; left: -30px; background: color-mix(in srgb, var(--green) 10%, transparent); animation: orbFloat 18s ease-in-out infinite alternate-reverse; }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, -18px) scale(1.25); }
+    }
+
+    .fill-fetch {
+      flex:1;min-width:0;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 1.25rem 0;
+    }
+
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .theme-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="hero-bg"></div>
+  <div class="grid-bg"></div>
+
+  <div class="toast" id="toast"><i class="fa-regular fa-circle-check" style="margin-right:0.35rem;"></i> Widget updated successfully</div>
+
+  <div style="max-width:540px;margin:0 auto;position:relative;z-index:1;">
+    <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+      <div style="display:flex;align-items:center;gap:0.7rem;">
+        <img src="{{ url_for('static', filename='duolingo-icon.svg') }}" alt="Duolingo" style="width:1.65rem;height:1.65rem;border-radius:5px;flex-shrink:0;">
+        <div>
+          <h1 class="gradient-text" style="font-size:1.15rem;font-weight:700;letter-spacing:-0.01em;">Dashboard</h1>
+          <p style="color:var(--text-muted);font-size:0.7rem;font-family:var(--font-mono);">Update your Discord widget</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <button id="themeToggle" class="theme-btn"><i class="fa-regular fa-sun"></i> Light</button>
+        <form action="{{ url_for('logout') }}" method="POST" style="display:inline;"><button type="submit" style="color:var(--text-muted);font-size:0.8rem;font-weight:500;background:none;border:none;cursor:pointer;padding:0.4rem 0.8rem;border-radius:var(--radius-2xs);transition:all 0.15s;font-family:var(--font);" onmouseover="this.style.color='var(--text)';this.style.background='var(--surface)'" onmouseout="this.style.color='var(--text-muted)';this.style.background='transparent'">Disconnect</button></form>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert {% if category == 'success' %}alert-success{% endif %}" style="margin-bottom:1rem;">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="glass-sm" style="padding:0.9rem 1.1rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.85rem;">
+      <img src="https://cdn.discordapp.com/avatars/{{ user.id }}/{{ user.avatar }}.png" alt="" style="width:2.25rem;height:2.25rem;border-radius:50%;" onerror="this.style.display='none'">
+      <div style="flex:1;min-width:0;">
+        <p style="font-weight:600;font-size:0.9rem;">{{ user.global_name or user.username }}</p>
+        <p style="color:var(--text-muted);font-size:0.7rem;font-family:var(--font-mono);">Discord connected</p>
+      </div>
+      {% if subscription_username %}
+      <div class="sub-pill">{{ subscription_username }}</div>
+      {% endif %}
+    </div>
+
+    <div class="glass" style="padding:1.5rem 1.5rem 1.75rem;overflow:hidden;">
+      <div class="glow-orb glow-orb-1"></div>
+      <div class="glow-orb glow-orb-2"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;position:relative;z-index:1;">
+        <h2 style="font-size:1rem;font-weight:600;"><i class="fa-solid fa-chart-simple" style="margin-right:0.35rem;color:var(--accent);"></i>Duolingo Stats</h2>
+        <span class="badge" style="padding:0.25rem 0.6rem;font-size:0.65rem;gap:0.35rem;"><i class="fa-solid fa-arrows-rotate" style="font-size:0.6rem;animation:spin 3s linear infinite;"></i> sync 10m</span>
+      </div>
+
+      <style>
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+      </style>
+
+      <div style="display:flex;gap:0.5rem;margin-bottom:1.25rem;position:relative;z-index:1;align-items:flex-end;">
+        <div class="fill-fetch">
+          <label class="label" for="duo_username">Duolingo Username</label>
+          <input type="text" id="duo_username" placeholder="e.g. johndoe" class="input-field" value="{{ subscription_username or '' }}">
+        </div>
+        <button id="fetchBtn" onclick="fetchDuolingo()" class="btn btn-primary" style="white-space:nowrap;padding:0.7rem 1rem;">Fetch</button>
+      </div>
+      <p id="fetchStatus" style="margin-top:-0.75rem;margin-bottom:1rem;font-size:0.8rem;color:var(--text-muted);display:none;position:relative;z-index:1;transition:color 0.2s;"></p>
+
+      <form action="{{ url_for('update') }}" method="POST" style="position:relative;z-index:1;" onsubmit="handleSubmit(event)" id="updateForm">
+        <input type="hidden" name="duolingo_username" id="duo_username_hidden">
+        <input type="hidden" name="cf-turnstile-response" id="turnstile_token">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;margin-bottom:0.85rem;">
+          <div>
+            <label class="label" for="win_streak">
+              Win Streak <span class="badge" style="margin-left:0.3rem;">auto</span>
+            </label>
+            <input type="number" name="win_streak" id="win_streak" placeholder="—" readonly required class="input-field" value="{{ stats.win_streak }}">
+          </div>
+          <div>
+            <label class="label" for="xp_count">
+              XP Count <span class="badge" style="margin-left:0.3rem;">auto</span>
+            </label>
+            <input type="number" name="xp_count" id="xp_count" placeholder="—" readonly required class="input-field" value="{{ stats.xp_count }}">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;margin-bottom:0.85rem;">
+          <div>
+            <label class="label" for="friends_count">Friends Count</label>
+            <input type="number" name="friends_count" id="friends_count" placeholder="e.g. 4" required class="input-field" value="{{ stats.friends_count }}">
+          </div>
+          <div>
+            <label class="label" for="best_combo">Best Combo</label>
+            <input type="number" name="best_combo" id="best_combo" placeholder="e.g. 36" required class="input-field" value="{{ stats.best_combo }}">
+          </div>
+        </div>
+
+        <div style="margin-bottom:1.25rem;">
+          <label class="label" for="since_when_account">
+            Account Since <span class="badge" style="margin-left:0.3rem;">auto</span>
+          </label>
+          <input type="text" name="since_when_account" id="since_when_account" placeholder="—" readonly required class="input-field" value="{{ stats.since_when_account }}">
+        </div>
+
+        <button type="submit" id="updateBtn" class="btn btn-primary btn-full" style="padding:0.8rem;font-size:0.95rem;">
+          Update Widget
+        </button>
+      </form>
+
+      <div style="border-top:1px solid var(--border-light);margin-top:0.75rem;padding-top:0.5rem;text-align:center;">
+        <p style="color:var(--text-secondary);font-size:0.65rem;">
+          <i class="fa-regular fa-copyright"></i> 2026 <a href="https://github.com/IntellsGamer/" style="color:var(--accent);text-decoration:none;text-shadow:0 0 6px rgba(255,255,255,0.08);">IntellsGamer</a>. All rights reserved.
+        </p>
+      </div>
+    </div>
+
+  <script>
+    function setFieldsDisabled(disabled) {
+      ['duo_username','friends_count','best_combo'].forEach(function(id) {
+        document.getElementById(id).disabled = disabled;
+      });
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      document.getElementById('duo_username_hidden').value = document.getElementById('duo_username').value;
+      {% if not is_activated %}
+      showCaptcha();
+      {% else %}
+      doUpdate();
+      {% endif %}
+    }
+
+    function showFlash(msg, type) {
+      var div = document.createElement('div');
+      div.className = 'alert' + (type === 'success' ? ' alert-success' : '');
+      div.textContent = msg;
+      var parent = document.querySelector('header').parentNode;
+      var existing = document.querySelector('.flash-area');
+      if (existing) existing.remove();
+      div.style.marginBottom = '1rem';
+      var wrap = document.querySelector('.flash-area') || document.createElement('div');
+      wrap.className = 'flash-area';
+      wrap.appendChild(div);
+      parent.insertBefore(wrap, document.querySelector('.glass'));
+      setTimeout(function() { if (wrap.parentNode) wrap.remove(); }, 5000);
+    }
+
+    function doUpdate() {
+      setFieldsDisabled(true);
+      var btn = document.getElementById('updateBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+
+      var form = document.getElementById('updateForm');
+      var data = new FormData(form);
+
+      fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      }).then(function(r) {
+        return r.json().then(function(j) { return { ok: r.ok, data: j, status: r.status }; });
+      }).then(function(res) {
+        var toast = document.getElementById('toast');
+        if (res.ok) {
+          toast.innerHTML = '<i class="fa-regular fa-circle-check" style="margin-right:0.35rem;"></i> ' + res.data.message;
+          toast.style.borderColor = 'rgba(34,197,94,0.25)';
+          toast.style.color = '#4ade80';
+          showFlash(res.data.message, 'success');
+        } else {
+          var msg = res.data.message || res.data.error || '';
+          toast.innerHTML = '<i class="fa-regular fa-circle-xmark" style="margin-right:0.35rem;"></i> ' + (msg || 'Update failed');
+          toast.style.borderColor = 'rgba(239,68,68,0.25)';
+          toast.style.color = '#f87171';
+          if (res.status === 429) {
+            toast.innerHTML = '<i class="fa-regular fa-circle-xmark" style="margin-right:0.35rem;"></i> Something went wrong';
+            showFlash(msg || 'Please wait 30s between updates.', 'error');
+          } else if (msg) {
+            toast.innerHTML = '<i class="fa-regular fa-circle-xmark" style="margin-right:0.35rem;"></i> ' + msg;
+            showFlash(msg, 'error');
+          } else {
+            toast.innerHTML = '<i class="fa-regular fa-circle-xmark" style="margin-right:0.35rem;"></i> Update failed';
+          }
+        }
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 3500);
+      }).catch(function() {
+        var toast = document.getElementById('toast');
+        toast.innerHTML = '<i class="fa-regular fa-circle-xmark" style="margin-right:0.35rem;"></i> Network error';
+        toast.style.borderColor = 'rgba(239,68,68,0.25)';
+        toast.style.color = '#f87171';
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 3500);
+      }).finally(function() {
+        setFieldsDisabled(false);
+        btn.disabled = false;
+        btn.innerHTML = 'Update Widget';
+      });
+    }
+
+    async function fetchDuolingo() {
+      const username = document.getElementById('duo_username').value.trim();
+      const status = document.getElementById('fetchStatus');
+      const btn = document.getElementById('fetchBtn');
+
+      if (!username) {
+        status.textContent = 'Enter a username first.';
+        status.style.color = 'var(--red)';
+        status.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+      status.textContent = 'Fetching...';
+      status.style.color = 'var(--text-muted)';
+      status.style.display = 'block';
+
+      try {
+        const res = await fetch('/api/duolingo/' + encodeURIComponent(username));
+        if (!res.ok) {
+          status.textContent = 'User not found. Check the username.';
+          status.style.color = 'var(--red)';
+          return;
+        }
+        const data = await res.json();
+
+        document.getElementById('win_streak').value = data.streak;
+        document.getElementById('xp_count').value = data.totalXp;
+        document.getElementById('duo_username_hidden').value = username;
+
+        if (data.creationDate) {
+          const d = new Date(data.creationDate * 1000);
+          const month = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          const year = d.getFullYear();
+          document.getElementById('since_when_account').value = month + '/' + day + '/' + year;
+        }
+
+        status.textContent = 'Fetched — Streak: ' + data.streak + ', XP: ' + data.totalXp.toLocaleString();
+        status.style.color = 'var(--green)';
+      } catch (e) {
+        status.textContent = 'Error fetching data.';
+        status.style.color = 'var(--red)';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Fetch';
+      }
+    }
+
+    document.getElementById('duo_username').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); fetchDuolingo(); }
+    });
+
+    (function() {
+      const html = document.documentElement;
+      const toggle = document.getElementById('themeToggle');
+      const saved = localStorage.getItem('theme') || 'dark';
+      html.setAttribute('data-theme', saved);
+      toggle.innerHTML = saved === 'dark' ? '<i class="fa-regular fa-sun"></i> Light' : '<i class="fa-regular fa-moon"></i> Dark';
+      toggle.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.innerHTML = next === 'dark' ? '<i class="fa-regular fa-sun"></i> Light' : '<i class="fa-regular fa-moon"></i> Dark';
+      });
+    })();
+
+    {% if not is_activated %}
+    function showCaptcha() {
+      var modal = document.getElementById('captchaModal');
+      modal.style.display = 'flex';
+      (function wait() {
+        if (typeof turnstile !== 'undefined') {
+          turnstile.render('#turnstile-widget', {
+            sitekey: '{{ turnstile_site_key }}',
+            callback: function(token) {
+              document.getElementById('turnstile_token').value = token;
+              modal.style.display = 'none';
+              doUpdate();
+            }
+          });
+        } else {
+          setTimeout(wait, 100);
+        }
+      })();
+    }
+    {% endif %}
+  </script>
+
+  {% if not is_activated %}
+  <div id="captchaModal" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+    <div class="glass" style="padding:2rem;text-align:center;max-width:360px;width:90%;position:relative;">
+      <h2 style="font-size:1rem;font-weight:600;margin-bottom:0.5rem;">Verify you're human</h2>
+      <p style="color:var(--text-secondary);font-size:0.8rem;margin-bottom:1.25rem;">Complete the captcha to activate your widget.</p>
+      <div id="turnstile-widget" style="display:inline-block;"></div>
+    </div>
+  </div>
+  {% endif %}
+</body>
+</html>

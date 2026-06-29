@@ -1,0 +1,386 @@
+import os
+import json
+import time
+import secrets
+import threading
+import requests
+from datetime import datetime, timezone
+from flask import Flask, render_template, request, redirect, session, url_for, flash
+from dotenv import load_dotenv
+
+load_dotenv()
+
+app = Flask(__name__)
+app.config.update(
+    SESSION_COOKIE_SAMESITE='Strict',
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_HTTPONLY=True,
+)
+
+
+@app.after_request
+def add_security_headers(resp):
+    resp.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
+    return resp
+
+SECRET_KEY_FILE = os.path.join(os.path.dirname(__file__), ".secret_key")
+if os.path.exists(SECRET_KEY_FILE):
+    with open(SECRET_KEY_FILE) as f:
+        app.secret_key = f.read().strip()
+else:
+    app.secret_key = secrets.token_hex(64)
+    with open(SECRET_KEY_FILE, "w") as f:
+        f.write(app.secret_key)
+
+CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
+CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
+BOT_TOKEN = os.getenv("DISCORD_BOT_TOKEN")
+REDIRECT_URI = os.getenv("REDIRECT_URI", "http://localhost:5000/callback")
+TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY")
+TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY")
+DISCORD_API = "https://discord.com/api/v10"
+
+OAUTH_URL = (
+    f"https://discord.com/oauth2/authorize"
+    f"?client_id={CLIENT_ID}"
+    f"&response_type=code"
+    f"&redirect_uri={REDIRECT_URI}"
+    f"&scope=openid+sdk.social_layer"
+)
+
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
+SUBS_FILE = os.path.join(DATA_DIR, "subscriptions.json")
+os.makedirs(DATA_DIR, exist_ok=True)
+
+from functools import wraps
+
+_rate_limit = {}
+_RATE_WINDOW = 30
+
+def rate_limit(f):
+    @wraps(f)
+    def wrapper(*a, **kw):
+        ip = request.headers.get("CF-Connecting-IP") or request.remote_addr or "unknown"
+        now = time.time()
+        last = _rate_limit.get(ip, 0)
+        if now - last < _RATE_WINDOW:
+            is_xhr = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+            if is_xhr or request.path.startswith("/api/"):
+                return {"error": f"Please wait {_RATE_WINDOW}s between requests"}, 429
+            flash(f"Please wait {_RATE_WINDOW}s between updates.", "error")
+            return redirect(url_for("dashboard"))
+        _rate_limit[ip] = now
+        return f(*a, **kw)
+    return wrapper
+
+if not os.path.exists(SUBS_FILE):
+    with open(SUBS_FILE, "w") as f:
+        json.dump({}, f)
+
+
+def load_subs():
+    with open(SUBS_FILE) as f:
+        data = json.load(f)
+    migrated = False
+    for k, v in list(data.items()):
+        if isinstance(v, str):
+            data[k] = {"username": v}
+            migrated = True
+    if migrated:
+        save_subs(data)
+    return data
+
+
+def save_subs(subs):
+    with open(SUBS_FILE, "w") as f:
+        json.dump(subs, f, indent=2)
+
+
+DUOLINGO_API = "https://www.duolingo.com/2017-06-30/users"
+
+
+def fetch_duolingo(username):
+    r = requests.get(f"{DUOLINGO_API}?username={username}", headers={"User-Agent": "Mozilla/5.0"})
+    if not r.ok:
+        return None
+    data = r.json()
+    users = data.get("users", [])
+    if not users:
+        return None
+    u = users[0]
+    return {
+        "streak": u.get("streak", 0),
+        "totalXp": u.get("totalXp", 0),
+        "creationDate": u.get("creationDate"),
+    }
+
+
+def fmt_date(ts):
+    d = datetime.fromtimestamp(ts, tz=timezone.utc)
+    return f"{d.month}/{d.day}/{d.year}"
+
+
+def verify_turnstile(token):
+    if not TURNSTILE_SECRET_KEY:
+        return True
+    try:
+        r = requests.post("https://challenges.cloudflare.com/turnstile/v0/siteverify", data={
+            "secret": TURNSTILE_SECRET_KEY,
+            "response": token,
+        })
+        return r.json().get("success", False)
+    except Exception:
+        return False
+
+
+def push_to_discord(discord_user_id, payload_data):
+    uname = payload_data.get("username", "")
+    if uname and not uname.startswith("@"):
+        uname = "@" + uname
+    payload = {
+        "username": uname,
+        "data": {
+            "dynamic": [
+                {"type": 1, "name": "best_combo", "value": payload_data.get("best_combo", "0")},
+                {"type": 1, "name": "xp_count", "value": payload_data.get("xp_count", "0")},
+                {"type": 1, "name": "friends_count", "value": payload_data.get("friends_count", "0")},
+                {"type": 1, "name": "since_when_account", "value": payload_data.get("since_when_account", "")},
+                {"type": 1, "name": "win_streak", "value": payload_data.get("win_streak", "0")},
+            ]
+        },
+    }
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bot {BOT_TOKEN}",
+        "User-Agent": "DiscordBot (https://github.com/discord/discord-api-docs, 1.0.0)",
+    }
+    url = f"{DISCORD_API}/applications/{CLIENT_ID}/users/{discord_user_id}/identities/0/profile"
+    resp = requests.patch(url, json=payload, headers=headers)
+    return resp.ok, resp.text
+
+
+def background_updater():
+    while True:
+        time.sleep(600)
+        subs = load_subs()
+        for discord_id, data in list(subs.items()):
+            if not data.get("activated"):
+                continue
+            try:
+                duo_username = data.get("username", "")
+                duo = fetch_duolingo(duo_username) if duo_username else None
+                if duo:
+                    data["win_streak"] = str(duo["streak"])
+                    data["xp_count"] = str(duo["totalXp"])
+                    data["since_when_account"] = fmt_date(duo["creationDate"])
+                push_to_discord(discord_id, data)
+            except Exception:
+                pass
+
+
+threading.Thread(target=background_updater, daemon=True).start()
+
+
+@app.route("/")
+def index():
+    user = session.get("user")
+    return render_template("index.html", user=user, oauth_url=OAUTH_URL)
+
+
+@app.route("/callback")
+def callback():
+    code = request.args.get("code")
+    if not code:
+        flash("Authorization failed: no code received.", "error")
+        return redirect(url_for("index"))
+
+    data = {
+        "client_id": CLIENT_ID,
+        "client_secret": CLIENT_SECRET,
+        "grant_type": "authorization_code",
+        "code": code,
+        "redirect_uri": REDIRECT_URI,
+        "scope": "openid sdk.social_layer",
+    }
+    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+    r = requests.post(f"{DISCORD_API}/oauth2/token", data=data, headers=headers)
+    if not r.ok:
+        flash(f"Token exchange failed: {r.text}", "error")
+        return redirect(url_for("index"))
+
+    token_data = r.json()
+    access_token = token_data["access_token"]
+
+    user_resp = requests.get(
+        f"{DISCORD_API}/users/@me",
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    if not user_resp.ok:
+        flash("Failed to fetch user info.", "error")
+        return redirect(url_for("index"))
+
+    user = user_resp.json()
+    session["user"] = user
+    session["access_token"] = access_token
+    session["refresh_token"] = token_data.get("refresh_token")
+    flash("Connected to Discord!", "success")
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/api/duolingo/<username>")
+@rate_limit
+def api_duolingo(username):
+    data = fetch_duolingo(username)
+    if not data:
+        return {"error": "User not found"}, 404
+    return data
+
+
+@app.route("/dashboard")
+def dashboard():
+    user = session.get("user")
+    if not user:
+        flash("Please connect with Discord first.", "error")
+        return redirect(url_for("index"))
+    subs = load_subs()
+    user_data = subs.get(user["id"], {})
+    if isinstance(user_data, str):
+        user_data = {"username": user_data}
+    subscription_username = user_data.get("username", "")
+    stats = {
+        "win_streak": user_data.get("win_streak", ""),
+        "xp_count": user_data.get("xp_count", ""),
+        "friends_count": user_data.get("friends_count", ""),
+        "best_combo": user_data.get("best_combo", ""),
+        "since_when_account": user_data.get("since_when_account", ""),
+    }
+    updated = session.pop("just_updated", False)
+    is_activated = bool(user_data.get("activated"))
+    return render_template("dashboard.html", user=user, subscription_username=subscription_username, stats=stats, updated=updated, turnstile_site_key=TURNSTILE_SITE_KEY, is_activated=is_activated)
+
+
+@app.route("/update", methods=["POST"])
+@rate_limit
+def update():
+    user = session.get("user")
+    if not user:
+        return {"error": "Not authenticated"}, 401
+
+    discord_user_id = user["id"]
+
+    is_xhr = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+    subs = load_subs()
+    existing = subs.get(discord_user_id, {})
+    activated = bool(existing.get("activated"))
+
+    if not activated:
+        turnstile_token = request.form.get("cf-turnstile-response", "")
+        if not verify_turnstile(turnstile_token):
+            if is_xhr:
+                return {"success": False, "message": "Captcha verification failed."}, 400
+            flash("Captcha verification failed. Please try again.", "error")
+            return redirect(url_for("dashboard"))
+
+    duo_username = request.form.get("duolingo_username", "").strip()
+    duo_data = fetch_duolingo(duo_username) if duo_username else None
+
+    if duo_username and not duo_data:
+        if is_xhr:
+            return {"success": False, "message": "Could not fetch Duolingo data."}, 400
+        flash("Could not fetch Duolingo data — check the username.", "error")
+        return redirect(url_for("dashboard"))
+
+    if duo_data:
+        win_streak = str(duo_data["streak"])
+        xp_count = str(duo_data["totalXp"])
+        since_when = fmt_date(duo_data["creationDate"])
+    else:
+        win_streak = request.form.get("win_streak", "0")
+        xp_count = request.form.get("xp_count", "0")
+        since_when = request.form.get("since_when_account", "")
+
+    friends_count = request.form.get("friends_count", "0")
+    best_combo = request.form.get("best_combo", "0")
+
+    display_name = user.get("global_name") or user.get("username", "")
+    payload_data = {
+        "username": duo_username or display_name,
+        "win_streak": win_streak,
+        "xp_count": xp_count,
+        "friends_count": friends_count,
+        "best_combo": best_combo,
+        "since_when_account": since_when,
+    }
+
+    ok, text = push_to_discord(discord_user_id, payload_data)
+
+    entry = {
+        "username": duo_username,
+        "win_streak": win_streak,
+        "xp_count": xp_count,
+        "friends_count": friends_count,
+        "best_combo": best_combo,
+        "since_when_account": since_when,
+    }
+
+    entry["activated"] = ok
+    subs[discord_user_id] = entry
+    save_subs(subs)
+
+    if ok:
+        if is_xhr:
+            return {"success": True, "message": "Widget updated successfully!"}
+        flash("Widget updated successfully! Auto-refresh every 10min.", "success")
+        session["just_updated"] = True
+    else:
+        if is_xhr:
+            return {"success": False, "message": f"Discord API error: {text}"}, 400
+        flash(f"Failed to update widget: {text}", "error")
+
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/logout", methods=["POST"])
+@rate_limit
+def logout():
+    user = session.get("user")
+    access_token = session.get("access_token")
+
+    if user:
+        discord_user_id = user["id"]
+        na_payload = {
+            "username": "N/A",
+            "win_streak": "N/A",
+            "xp_count": "N/A",
+            "friends_count": "N/A",
+            "best_combo": "N/A",
+            "since_when_account": "N/A",
+        }
+        push_to_discord(discord_user_id, na_payload)
+
+        subs = load_subs()
+        subs.pop(discord_user_id, None)
+        save_subs(subs)
+
+        if access_token:
+            try:
+                requests.post(
+                    "https://discord.com/api/oauth2/token/revoke",
+                    data={
+                        "token": access_token,
+                        "token_type_hint": "access_token",
+                    },
+                    auth=(CLIENT_ID, CLIENT_SECRET),
+                    headers={"Content-Type": "application/x-www-form-urlencoded"},
+                )
+            except Exception:
+                pass
+
+    session.clear()
+    return redirect(url_for("index"))
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
