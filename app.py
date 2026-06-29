@@ -589,7 +589,7 @@ def dashboard():
     user_data = subs.get(user["id"], {})
     if isinstance(user_data, str):
         user_data = {"username": user_data}
-    subtitle = user_data.get("duousername", "")
+    subscription_username = user_data.get("duousername", "")
     stats = {
         "win_streak": user_data.get("win_streak", ""),
         "xp_count": user_data.get("xp_count", ""),
