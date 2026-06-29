@@ -261,12 +261,13 @@ def background_updater():
             if not data.get("activated"):
                 continue
             try:
-                duo_username = data.get("username", "")
+                duo_username = data.get("duousername", "")
                 duo = fetch_duolingo(duo_username) if duo_username else None
                 if duo:
                     data["win_streak"] = str(duo["streak"])
                     data["xp_count"] = str(duo["totalXp"])
                     data["since_when_account"] = fmt_date(duo["creationDate"])
+                    save_subs(subs)
 
                 client_id, bot_token = get_user_bot_creds(discord_id)
                 push_to_discord(discord_id, data,
